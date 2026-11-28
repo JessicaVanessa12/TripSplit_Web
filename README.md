@@ -25,17 +25,20 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 * **Checklist de Equipaje:** Lista interactiva de cosas por llevar.
 * **Presupuesto & Resumen Gráfico:** Gráficas en tiempo real para visualizar el presupuesto consumido vs. disponible.
 
-# TripSplit – Planificador de viajes y gastos compartidos
-
 ## Instalación
 1. `npm install`
-2. Crear la BD: `mysql -u root -p < database/schema_sprint2.sql` (crea la base `tripsplit` y las tablas del Sprint 2).
-3. Copiar `.env.example` a `.env` y completar los valores (nunca subir `.env`).
-4. `npm start` y abrir http://localhost:3000
+2. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
+3. Importar el esquema: `mysql -u root -p tripsplit < database/schema.sql`.
+4. Copiar `.env.example` a `.env` y completar los valores (nunca subir `.env`).
+5. Ejecutar `npm start` y abrir http://localhost:3000.
 
 ## Pruebas de integración
-Crea una BD de pruebas (por ejemplo `tripsplit_test`) con el mismo esquema, apunta `DB_NAME` a ella en `.env`
-(¡las pruebas vacían las tablas!) y ejecuta `npm test`. Muestra resultados y cobertura.
+Las pruebas vacían las tablas `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
+
+1. Crear una base de datos aislada: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit_test CHARACTER SET utf8mb4;"`.
+2. Importar el esquema: `mysql -u root -p tripsplit_test < database/schema.sql`.
+3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `.env`.
+4. Ejecutar `npm test`.
 
 ## Estructura
 `client/` frontend · `server/src/{routes,middlewares,controllers,models,config}` · `server/tests` · `database/` · `docs/`
