@@ -31,6 +31,7 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 3. Importar el esquema: `mysql -u root -p tripsplit < database/schema.sql`.
 4. Copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
    `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
+   La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
    (nunca subir `.env`).
 5. Ejecutar `npm start` y abrir http://localhost:3000.
 
