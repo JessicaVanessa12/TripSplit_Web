@@ -29,7 +29,9 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 1. `npm install`
 2. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
 3. Importar el esquema: `mysql -u root -p tripsplit < database/schema.sql`.
-4. Copiar `.env.example` a `.env` y completar los valores (nunca subir `.env`).
+4. Copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
+   `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
+   (nunca subir `.env`).
 5. Ejecutar `npm start` y abrir http://localhost:3000.
 
 ## Pruebas de integración
