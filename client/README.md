@@ -19,4 +19,13 @@ El cliente se comunica con el servidor únicamente por las rutas `/api/...`, con
 - Todas las llamadas al servidor pasan por `js/api.js`.
 
 ## Dependencias
-- jQuery: se instala con `npm install` dentro de `client/` y se carga en cada página desde `node_modules/jquery/dist/jquery.min.js`. Se instala con npm y no con un CDN porque el servidor usa helmet, que bloquea scripts de otros dominios.
+- jQuery: se instala con `npm install` dentro de `client/` y se carga en cada página desde `node_modules/jquery/dist/jquery.min.js`, antes de los scripts de cada página. Se instala con npm y no con un CDN porque el servidor usa helmet, que bloquea scripts de otros dominios.
+
+## Por qué usamos jQuery
+Solo lo usamos para manejar el DOM y los eventos de la página:
+- Seleccionar elementos con `$('#id')` o `$('.clase')`, más corto que `getElementById` y `querySelectorAll`.
+- Eventos con `.on('click')` y `.on('submit')`, que se pueden encadenar.
+- Cambiar contenido con `.text()`, `.prop()`, `.toggleClass()`, `.empty()` y `.append()`.
+- Todo el texto se inserta con `.text()` y nunca con `.html()`, para evitar XSS con datos de otros usuarios.
+
+Las peticiones al servidor no usan jQuery, siguen con `fetch` en `js/api.js`.
