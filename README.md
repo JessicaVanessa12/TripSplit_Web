@@ -28,7 +28,7 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 ## Instalación
 1. `npm install`
 2. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
-3. Importar el esquema: `mysql -u root -p tripsplit < database/schema.sql`.
+3. Importar el esquema: `mysql -u root -p tripsplit < server/database/schema.sql`.
 4. Copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
    `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
    La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
@@ -39,9 +39,9 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 Las pruebas vacían las tablas `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
 
 1. Crear una base de datos aislada: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit_test CHARACTER SET utf8mb4;"`.
-2. Importar el esquema: `mysql -u root -p tripsplit_test < database/schema.sql`.
+2. Importar el esquema: `mysql -u root -p tripsplit_test < server/database/schema.sql`.
 3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `.env`.
 4. Ejecutar `npm test`.
 
 ## Estructura
-`client/` frontend · `server/src/{routes,middlewares,controllers,models,config}` · `server/tests` · `database/` · `docs/`
+`client/` frontend (HTML, CSS y JS del navegador) · `server/` backend: `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/` (esquema SQL) · `docs/`
