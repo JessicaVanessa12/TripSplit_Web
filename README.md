@@ -26,22 +26,24 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 * **Presupuesto & Resumen Gráfico:** Gráficas en tiempo real para visualizar el presupuesto consumido vs. disponible.
 
 ## Instalación
-1. `npm install`
+1. Instalar las dependencias del servidor: `cd server` y luego `npm install`.
 2. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
-3. Importar el esquema: `mysql -u root -p tripsplit < server/database/schema.sql`.
-4. Copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
+3. Importar el esquema (desde la raíz del proyecto): `mysql -u root -p tripsplit < server/database/schema.sql`.
+4. Dentro de `server/`, copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
    `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
    La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
    (nunca subir `.env`).
-5. Ejecutar `npm start` y abrir http://localhost:3000.
+5. Dentro de `server/`, ejecutar `npm start` y abrir http://localhost:3000.
+
+El cliente (`client/`) tiene su propio `package.json`. Lo sirve el mismo servidor, así que no se ejecuta aparte.
 
 ## Pruebas de integración
 Las pruebas vacían las tablas `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
 
 1. Crear una base de datos aislada: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit_test CHARACTER SET utf8mb4;"`.
 2. Importar el esquema: `mysql -u root -p tripsplit_test < server/database/schema.sql`.
-3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `.env`.
-4. Ejecutar `npm test`.
+3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `server/.env`.
+4. Dentro de `server/`, ejecutar `npm test`.
 
 ## Estructura
-`client/` frontend (HTML, CSS y JS del navegador) · `server/` backend: `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/` (esquema SQL) · `docs/`
+`client/` frontend (HTML, CSS y JS del navegador, con su `package.json`) · `server/` backend (su `package.json`, `.env`, `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/`) · `docs/`

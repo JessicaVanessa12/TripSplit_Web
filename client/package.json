@@ -1,0 +1,7 @@
+{
+  "name": "tripsplit-client",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Interfaz web de TripSplit (HTML, CSS y JavaScript del navegador)",
+  "dependencies": {}
+}
