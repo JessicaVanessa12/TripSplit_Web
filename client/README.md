@@ -29,3 +29,13 @@ Solo lo usamos para manejar el DOM y los eventos de la página:
 - Todo el texto se inserta con `.text()` y nunca con `.html()`, para evitar XSS con datos de otros usuarios.
 
 Las peticiones al servidor no usan jQuery, siguen con `fetch` en `js/api.js`.
+
+## Por qué usamos fetch para las peticiones
+Todas las peticiones al servidor salen de la función `api()` de `js/api.js` y usan `fetch`:
+- Ya viene en el navegador, no hay que instalar nada.
+- Trabaja con promesas y `async/await`, que es como están escritas las páginas.
+- No depende de jQuery. jQuery solo se usa para el DOM, así que si se cambia, la comunicación con el servidor no se ve afectada.
+- `XMLHttpRequest` necesita más código con callbacks para lo mismo, y `axios` agregaría una dependencia que no necesitamos porque el cliente son archivos estáticos sin empaquetador.
+- Tenerlo en una sola función permite agregar el token, mandar el JSON y manejar los errores en un solo lugar.
+
+`fetch` no lanza error cuando el servidor responde 400 o 401, por eso `api()` revisa `res.ok` y muestra el mensaje que manda el servidor.
