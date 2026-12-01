@@ -1,12 +1,18 @@
-const db = require('../config/db');
+// Modelo de usuario: solo describe los datos que tiene un usuario.
+// No sabe nada de SQL ni de la base de datos, eso está en dataSources/usuarioDataSource.js
+class Usuario {
+  constructor({ id, nombre, correo, contrasenaHash }) {
+    this.id = id;
+    this.nombre = nombre;
+    this.correo = correo;
+    this.contrasenaHash = contrasenaHash;
+  }
 
-module.exports = {
-  async crear({ nombre, correo, hash }) {
-    const [r] = await db.execute('INSERT INTO usuarios (nombre, correo, contrasena_hash) VALUES (?, ?, ?)', [nombre, correo, hash]);
-    return { id: r.insertId, nombre, correo };
-  },
-  async buscarPorCorreo(correo) {
-    const [rows] = await db.execute('SELECT id, nombre, correo, contrasena_hash FROM usuarios WHERE correo = ?', [correo]);
-    return rows[0] || null;
-  },
-};
+  // datos que sí se pueden mandar al cliente (nunca el hash de la contraseña)
+  publico() {
+    return { id: this.id, nombre: this.nombre, correo: this.correo };
+  }
+}
+
+module.exports = Usuario;
+

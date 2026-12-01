@@ -1,5 +1,5 @@
 const Viaje = require('../models/viaje');
-const Usuario = require('../models/usuario');
+const usuarioService = require('../services/usuarioService');
 
 exports.crear = async (req, res, next) => {
   try { res.status(201).json(await Viaje.crear(req.datos, req.usuario.id)); } catch (e) { next(e); }
@@ -15,12 +15,9 @@ exports.detalle = async (req, res, next) => {
 };
 exports.agregarParticipante = async (req, res, next) => {
   try {
-    const u = await Usuario.buscarPorCorreo(req.datos.correo);
-    if (!u) return res.status(404).json({ error: 'No hay un usuario registrado con ese correo' });
-    if (await Viaje.membresia(req.params.id, u.id)) return res.status(409).json({ error: 'La persona ya participa en el viaje' });
+    const u = await usuarioService.buscarPorCorreo(req.datos.correo);
     await Viaje.agregarParticipante(req.params.id, u.id);
-    res.status(201).json({ id: u.id, nombre: u.nombre, correo: u.correo, rol: 'participante' });
-  } catch (e) { next(e); }
+    res.status(201).json({ ...u, rol: 'participante' });  } catch (e) { next(e); }
 };
 exports.retirarParticipante = async (req, res, next) => {
   try {
