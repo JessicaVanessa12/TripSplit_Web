@@ -27,13 +27,14 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 
 ## Instalación
 1. Instalar las dependencias del servidor: `cd server` y luego `npm install`.
-2. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
-3. Importar el esquema (desde la raíz del proyecto): `mysql -u root -p tripsplit < server/database/schema.sql`.
-4. Dentro de `server/`, copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
+2. Instalar las dependencias del cliente: `cd client` y luego `npm install` (instala jQuery).
+3. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
+4. Importar el esquema (desde la raíz del proyecto): `mysql -u root -p tripsplit < server/database/schema.sql`.
+5. Dentro de `server/`, copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
    `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
    La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
    (nunca subir `.env`).
-5. Dentro de `server/`, ejecutar `npm start` y abrir http://localhost:3000.
+6. Dentro de `server/`, ejecutar `npm start` y abrir http://localhost:3000.
 
 El cliente (`client/`) tiene su propio `package.json`. Lo sirve el mismo servidor, así que no se ejecuta aparte.
 
