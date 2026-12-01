@@ -1,11 +1,17 @@
 // Validación y saneamiento de entradas en el servidor (RNF-02)
-const limpiar = (t) => String(t ?? '').replace(/<[^>]*>/g, '').trim();
-const esFecha = (f) => /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(Date.parse(f));
-const esCorreo = (c) => c.length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+import type { NextFunction, Request, Response } from 'express';
+
+// lo que llega en el body no es de fiar, por eso cada campo se trata como unknown
+type Cuerpo = Record<string, unknown>;
+type Resultado = { e: string[]; datos: object };
+
+const limpiar = (t: unknown): string => String(t ?? '').replace(/<[^>]*>/g, '').trim();
+const esFecha = (f: unknown): boolean => /^\d{4}-\d{2}-\d{2}$/.test(String(f)) && !Number.isNaN(Date.parse(String(f)));
+const esCorreo = (c: string): boolean => c.length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
 
 const esquemas = {
-  registro(b) {
-    const e = [];
+  registro(b: Cuerpo): Resultado {
+    const e: string[] = [];
     const nombre = limpiar(b.nombre);
     const correo = limpiar(b.correo).toLowerCase();
     const contrasena = typeof b.contrasena === 'string' ? b.contrasena : '';
@@ -15,44 +21,44 @@ const esquemas = {
       e.push('La contraseña debe tener 8 a 72 caracteres, con letras y números.');
     return { e, datos: { nombre, correo, contrasena } };
   },
-  login(b) {
+  login(b: Cuerpo): Resultado {
     const correo = limpiar(b.correo).toLowerCase();
     const contrasena = typeof b.contrasena === 'string' ? b.contrasena : '';
     const e = !esCorreo(correo) || !contrasena ? ['Correo y contraseña son obligatorios.'] : [];
     return { e, datos: { correo, contrasena } };
   },
-  viaje(b) {
-    const e = [];
+  viaje(b: Cuerpo): Resultado {
+    const e: string[] = [];
     const nombre = limpiar(b.nombre);
     const destino = limpiar(b.destino);
     const presupuesto = Number(b.presupuesto_total);
+    const inicio = String(b.fecha_inicio);
+    const fin = String(b.fecha_fin);
     if (!nombre || nombre.length > 120) e.push('Nombre obligatorio (máx. 120 caracteres).');
     if (!destino || destino.length > 120) e.push('Destino obligatorio (máx. 120 caracteres).');
-    if (!esFecha(b.fecha_inicio) || !esFecha(b.fecha_fin)) e.push('Fechas con formato AAAA-MM-DD.');
-    else if (b.fecha_fin < b.fecha_inicio) e.push('La fecha de fin no puede ser anterior a la de inicio.');
+    if (!esFecha(inicio) || !esFecha(fin)) e.push('Fechas con formato AAAA-MM-DD.');
+    else if (fin < inicio) e.push('La fecha de fin no puede ser anterior a la de inicio.');
     if (!Number.isFinite(presupuesto) || presupuesto > 99999999 || !/^\d+(\.\d{1,2})?$/.test(String(b.presupuesto_total)))
       e.push('Presupuesto numérico, mayor o igual a 0, con máximo 2 decimales.');
-    return { e, datos: { nombre, destino, fecha_inicio: b.fecha_inicio, fecha_fin: b.fecha_fin, presupuesto_total: presupuesto } };
+    return { e, datos: { nombre, destino, fecha_inicio: inicio, fecha_fin: fin, presupuesto_total: presupuesto } };
   },
-  participante(b) {
+  participante(b: Cuerpo): Resultado {
     const correo = limpiar(b.correo).toLowerCase();
     return { e: esCorreo(correo) ? [] : ['Correo inválido.'], datos: { correo } };
   },
 };
 
-const validate = (nombre) => (req, res, next) => {
+export const validate = (nombre: keyof typeof esquemas) => (req: Request, res: Response, next: NextFunction): void => {
   const { e, datos } = esquemas[nombre](req.body || {});
-  if (e.length) return res.status(400).json({ error: 'Datos inválidos', detalles: e });
+  if (e.length) { res.status(400).json({ error: 'Datos inválidos', detalles: e }); return; }
   req.datos = datos;
   next();
 };
 
 // IDs de ruta: enteros positivos
-const validateIds = (req, res, next) => {
+export const validateIds = (req: Request, res: Response, next: NextFunction): void => {
   for (const v of Object.values(req.params)) {
-    if (!/^[1-9]\d{0,9}$/.test(v)) return res.status(400).json({ error: 'Identificador inválido' });
+    if (!/^[1-9]\d{0,9}$/.test(v)) { res.status(400).json({ error: 'Identificador inválido' }); return; }
   }
   next();
 };
-
-module.exports = { validate, validateIds };

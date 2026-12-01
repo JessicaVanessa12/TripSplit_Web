@@ -1,7 +1,9 @@
-const router = require('express').Router();
-const rateLimit = require('express-rate-limit');
-const c = require('../controllers/authController');
-const { validate } = require('../middlewares/validate');
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import * as c from '../controllers/authController';
+import { validate } from '../middlewares/validate';
+
+const router = Router();
 
 const limite = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -13,4 +15,5 @@ const limite = rateLimit({
 
 router.post('/registro', limite, validate('registro'), c.registro);
 router.post('/login', limite, validate('login'), c.login);
-module.exports = router;
+
+export default router;

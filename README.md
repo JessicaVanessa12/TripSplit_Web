@@ -34,7 +34,7 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
    `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
    La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
    (nunca subir `.env`).
-6. Dentro de `server/`, ejecutar `npm start` y abrir http://localhost:3000.
+6. Dentro de `server/`, ejecutar `npm start` (compila el TypeScript a `server/dist` y arranca) y abrir http://localhost:3000.
 
 El cliente (`client/`) tiene su propio `package.json`. Lo sirve el mismo servidor, así que no se ejecuta aparte.
 
@@ -48,3 +48,8 @@ Las pruebas vacían las tablas `participantes_viaje`, `viajes` y `usuarios`. Nun
 
 ## Estructura
 `client/` frontend (HTML, CSS y JS del navegador, con su `package.json`) · `server/` backend (su `package.json`, `.env`, `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/`) · `docs/`
+El servidor está escrito en TypeScript con módulos (`import`/`export`): `server/src` es el código, `server/tests` las pruebas, y `server/dist` el JavaScript compilado (no se sube al repositorio).
+
+## Por qué TypeScript
+Se usa TypeScript en el servidor porque los tipos detectan errores al compilar (por ejemplo, usar un dato que no existe o con el tipo equivocado) y dejan claro qué datos recibe y devuelve cada función. Se usan módulos (`import`/`export`) para que cada archivo declare lo que necesita. El código compila a JavaScript con `tsc`, y las pruebas corren con `ts-jest`.
+

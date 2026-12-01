@@ -1,4 +1,4 @@
-const app = require('./app');
+import app from './app';
 
 // el secret firma los tokens, si falta o es corto alguien podría adivinarlo
 const secret = process.env.JWT_SECRET;

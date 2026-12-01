@@ -1,16 +1,19 @@
-const { validate, validateIds } = require('../../src/middlewares/validate');
+import type { NextFunction, Request, Response } from 'express';
+import { validate, validateIds } from '../../src/middlewares/validate';
 
-const run = (mw, req) => {
-  const res = { statusCode: null, body: null, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
+type Middleware = (req: Request, res: Response, next: NextFunction) => void;
+// ejecuta el middleware con una petición falsa y devuelve lo que respondió
+const run = (mw: Middleware, req: Record<string, unknown>) => {
+  const res = { statusCode: null as number | null, body: null as unknown, status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; } };
   const next = jest.fn();
-  mw(req, res, next);
+  mw(req as unknown as Request, res as unknown as Response, next);
   return { res, next };
 };
 const viajeOk = { nombre: 'Kioto', destino: 'Japón', fecha_inicio: '2026-10-12', fecha_fin: '2026-10-24', presupuesto_total: '3200.50' };
 
 describe('validate("registro")', () => {
   test('acepta datos válidos y normaliza el correo', () => {
-    const req = { body: { nombre: ' Ana ', correo: 'ANA@Test.com', contrasena: 'clave1234' } };
+    const req: Record<string, any> = { body: { nombre: ' Ana ', correo: 'ANA@Test.com', contrasena: 'clave1234' } };
     const { next } = run(validate('registro'), req);
     expect(next).toHaveBeenCalled();
     expect(req.datos).toEqual({ nombre: 'Ana', correo: 'ana@test.com', contrasena: 'clave1234' });
@@ -23,13 +26,13 @@ describe('validate("registro")', () => {
     ['contraseña sin letras', { nombre: 'A', correo: 'a@b.com', contrasena: '12345678' }],
     ['contraseña no string', { nombre: 'A', correo: 'a@b.com', contrasena: 12345678 }],
     ['nombre muy largo', { nombre: 'x'.repeat(101), correo: 'a@b.com', contrasena: 'clave1234' }],
-  ])('rechaza %s con 400', (_, body) => {
+  ])('rechaza %s con 400', (_: string, body: Record<string, unknown>) => {
     const { res, next } = run(validate('registro'), { body });
     expect(res.statusCode).toBe(400);
     expect(next).not.toHaveBeenCalled();
   });
   test('elimina etiquetas HTML del nombre', () => {
-    const req = { body: { nombre: '<b>Ana</b><script>x</script>', correo: 'a@b.com', contrasena: 'clave1234' } };
+    const req: Record<string, any> = { body: { nombre: '<b>Ana</b><script>x</script>', correo: 'a@b.com', contrasena: 'clave1234' } };
     run(validate('registro'), req);
     expect(req.datos.nombre).not.toMatch(/</);
   });
@@ -51,7 +54,7 @@ describe('validate("login") y validate("participante")', () => {
 
 describe('validate("viaje")', () => {
   test('acepta un viaje válido', () => {
-    const req = { body: viajeOk };
+    const req: Record<string, any> = { body: viajeOk };
     expect(run(validate('viaje'), req).next).toHaveBeenCalled();
     expect(req.datos.presupuesto_total).toBe(3200.5);
   });
@@ -68,16 +71,16 @@ describe('validate("viaje")', () => {
     ['presupuesto enorme', { presupuesto_total: '999999999' }],
     ['sin destino', { destino: ' ' }],
     ['nombre muy largo', { nombre: 'x'.repeat(121) }],
-  ])('rechaza %s', (_, cambio) => {
+  ])('rechaza %s', (_: string, cambio: Record<string, unknown>) => {
     expect(run(validate('viaje'), { body: { ...viajeOk, ...cambio } }).res.statusCode).toBe(400);
   });
 });
 
 describe('validateIds', () => {
-  test.each(['1', '42', '2147483647'])('acepta %s', (id) => {
+  test.each(['1', '42', '2147483647'])('acepta %s', (id: string) => {
     expect(run(validateIds, { params: { id } }).next).toHaveBeenCalled();
   });
-  test.each(['0', '-1', 'abc', '1.5', '1; DROP TABLE', '12345678901'])('rechaza %s', (id) => {
+  test.each(['0', '-1', 'abc', '1.5', '1; DROP TABLE', '12345678901'])('rechaza %s', (id: string) => {
     expect(run(validateIds, { params: { id } }).res.statusCode).toBe(400);
   });
 });
