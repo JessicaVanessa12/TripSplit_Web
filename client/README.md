@@ -17,3 +17,6 @@ El cliente se comunica con el servidor únicamente por las rutas `/api/...`, con
 ## Reglas para esta carpeta
 - No guardar secretos ni contraseñas aquí, todo lo que está en `client/` lo puede leer cualquiera desde el navegador.
 - Todas las llamadas al servidor pasan por `js/api.js`.
+
+## Dependencias
+- jQuery: se instala con `npm install` dentro de `client/` y se carga en cada página desde `node_modules/jquery/dist/jquery.min.js`. Se instala con npm y no con un CDN porque el servidor usa helmet, que bloquea scripts de otros dominios.
