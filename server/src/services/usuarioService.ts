@@ -1,10 +1,8 @@
 // Consultas de usuarios que usan otras partes de la app (por ejemplo, agregar participantes a un viaje)
-const usuarioDataSource = require('../dataSources/usuarioDataSource');
+import * as usuarioDataSource from '../dataSources/usuarioDataSource';
+import type { UsuarioPublico } from '../models/usuario';
 
-async function buscarPorCorreo(correo) {
+export async function buscarPorCorreo(correo: string): Promise<UsuarioPublico | null> {
   const usuario = await usuarioDataSource.buscarPorCorreo(correo);
   return usuario ? usuario.publico() : null;
 }
-
-module.exports = { buscarPorCorreo };
-
