@@ -1,16 +1,16 @@
 process.env.NODE_ENV = 'test';
-const request = require('supertest');
-const app = require('../src/app');
-const db = require('../src/config/db');
+import request from 'supertest';
+import app from '../src/app';
+import db from '../src/config/db';
 
 const A = { nombre: 'Ana', correo: 'ana@test.com', contrasena: 'clave1234' };
 const B = { nombre: 'Beto', correo: 'beto@test.com', contrasena: 'clave1234' };
 const C = { nombre: 'Cami', correo: 'cami@test.com', contrasena: 'clave1234' };
 const viaje = { nombre: 'Kioto', destino: 'Japón', fecha_inicio: '2026-10-12', fecha_fin: '2026-10-24', presupuesto_total: '3200.00' };
-const auth = (t) => ({ Authorization: `Bearer ${t}` });
-const registrar = async (u) => (await request(app).post('/api/auth/registro').send(u)).body.token;
+const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+const registrar = async (u: object) => (await request(app).post('/api/auth/registro').send(u)).body.token;
 
-let tA, tB, tC, viajeId;
+let tA: string, tB: string, tC: string, viajeId: number;
 
 beforeAll(async () => {
   await db.query('SET FOREIGN_KEY_CHECKS=0');
@@ -84,7 +84,7 @@ describe('Participantes (HU-05)', () => {
     expect((await request(app).post(url()).set(auth(tB)).send({ correo: C.correo })).status).toBe(403);
   });
   test('organizador retira -> 204; no puede retirarse a sí mismo -> 404', async () => {
-    const idB = (await request(app).get(`/api/viajes/${viajeId}`).set(auth(tA))).body.participantes.find((p) => p.correo === B.correo).id;
+    const idB = (await request(app).get(`/api/viajes/${viajeId}`).set(auth(tA))).body.participantes.find((p: { correo: string }) => p.correo === B.correo).id;
     expect((await request(app).delete(`${url()}/${idB}`).set(auth(tB))).status).toBe(403);
     expect((await request(app).delete(`${url()}/${idB}`).set(auth(tA))).status).toBe(204);
     const idA = (await request(app).get(`/api/viajes/${viajeId}`).set(auth(tA))).body.participantes[0].id;
@@ -92,6 +92,10 @@ describe('Participantes (HU-05)', () => {
   });
   test('ruta inexistente -> 404 y JSON inválido -> 400', async () => {
     expect((await request(app).get('/api/nada')).status).toBe(404);
-    expect((await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{mal')).status).toBe(400);
+    const malo = await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{mal');
+    expect(malo.status).toBe(400);
+    // el mensaje debe poder leerlo cualquier persona, sin palabras técnicas
+    expect(malo.body.error).toMatch(/No pudimos leer los datos/);
+    expect(malo.body.error).not.toMatch(/JSON|SyntaxError|token/i);
   });
 });

@@ -26,19 +26,30 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 * **Presupuesto & Resumen Gráfico:** Gráficas en tiempo real para visualizar el presupuesto consumido vs. disponible.
 
 ## Instalación
-1. `npm install`
-2. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
-3. Importar el esquema: `mysql -u root -p tripsplit < database/schema.sql`.
-4. Copiar `.env.example` a `.env` y completar los valores (nunca subir `.env`).
-5. Ejecutar `npm start` y abrir http://localhost:3000.
+1. Instalar las dependencias del servidor: `cd server` y luego `npm install`.
+2. Instalar las dependencias del cliente: `cd client` y luego `npm install` (instala jQuery).
+3. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
+4. Importar el esquema (desde la raíz del proyecto): `mysql -u root -p tripsplit < server/database/schema.sql`.
+5. Dentro de `server/`, copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
+   `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
+   La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
+   (nunca subir `.env`).
+6. Dentro de `server/`, ejecutar `npm start` (compila el TypeScript a `server/dist` y arranca) y abrir http://localhost:3000.
+
+El cliente (`client/`) tiene su propio `package.json`. Lo sirve el mismo servidor, así que no se ejecuta aparte.
 
 ## Pruebas de integración
 Las pruebas vacían las tablas `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
 
 1. Crear una base de datos aislada: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit_test CHARACTER SET utf8mb4;"`.
-2. Importar el esquema: `mysql -u root -p tripsplit_test < database/schema.sql`.
-3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `.env`.
-4. Ejecutar `npm test`.
+2. Importar el esquema: `mysql -u root -p tripsplit_test < server/database/schema.sql`.
+3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `server/.env`.
+4. Dentro de `server/`, ejecutar `npm test`.
 
 ## Estructura
-`client/` frontend · `server/src/{routes,middlewares,controllers,models,config}` · `server/tests` · `database/` · `docs/`
+`client/` frontend (HTML, CSS y JS del navegador, con su `package.json`) · `server/` backend (su `package.json`, `.env`, `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/`) · `docs/`
+El servidor está escrito en TypeScript con módulos (`import`/`export`): `server/src` es el código, `server/tests` las pruebas, y `server/dist` el JavaScript compilado (no se sube al repositorio).
+
+## Por qué TypeScript
+Se usa TypeScript en el servidor porque los tipos detectan errores al compilar (por ejemplo, usar un dato que no existe o con el tipo equivocado) y dejan claro qué datos recibe y devuelve cada función. Se usan módulos (`import`/`export`) para que cada archivo declare lo que necesita. El código compila a JavaScript con `tsc`, y las pruebas corren con `ts-jest`.
+

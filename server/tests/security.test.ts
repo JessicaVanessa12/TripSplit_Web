@@ -1,10 +1,10 @@
 process.env.NODE_ENV = 'test';
-const jwt = require('jsonwebtoken');
-const { app, db, auth, resetDb, registrar, request } = require('./helpers');
+import jwt from 'jsonwebtoken';
+import { app, db, auth, resetDb, registrar, request } from './helpers';
 
-const U = (n) => ({ nombre: n, correo: `${n.toLowerCase()}@test.com`, contrasena: 'clave1234' });
+const U = (n: string) => ({ nombre: n, correo: `${n.toLowerCase()}@test.com`, contrasena: 'clave1234' });
 const viaje = { nombre: 'Playa', destino: 'Cancún', fecha_inicio: '2026-12-01', fecha_fin: '2026-12-05', presupuesto_total: '1000' };
-let tA, tB;
+let tA: string, tB: string;
 
 beforeAll(async () => { await resetDb(); tA = await registrar(U('Ana')); tB = await registrar(U('Beto')); });
 afterAll(() => db.end());
@@ -16,7 +16,7 @@ describe('Seguridad (HU-01 a HU-05)', () => {
     expect(r.headers['x-powered-by']).toBeUndefined();
   });
   test('token expirado -> 401', async () => {
-    const t = jwt.sign({ id: 1, nombre: 'x' }, process.env.JWT_SECRET, { expiresIn: -5 });
+    const t = jwt.sign({ id: 1, nombre: 'x' }, process.env.JWT_SECRET as string, { expiresIn: -5 });
     expect((await request(app).get('/api/viajes').set(auth(t))).status).toBe(401);
   });
   test('etiquetas HTML se eliminan al guardar un viaje (anti-XSS)', async () => {
@@ -44,7 +44,8 @@ describe('Seguridad (HU-01 a HU-05)', () => {
     bodies.forEach((b) => expect(JSON.stringify(b)).not.toMatch(/hash|contrasena/i));
   });
   test('la contraseña se guarda con hash bcrypt', async () => {
-    const [[row]] = await db.query("SELECT contrasena_hash h FROM usuarios WHERE correo='ana@test.com'");
+    const [filas] = await db.query("SELECT contrasena_hash h FROM usuarios WHERE correo='ana@test.com'");
+    const row = (filas as { h: string }[])[0];
     expect(row.h).toMatch(/^\$2[aby]\$/);
     expect(row.h).not.toContain('clave1234');
   });
