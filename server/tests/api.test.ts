@@ -92,6 +92,10 @@ describe('Participantes (HU-05)', () => {
   });
   test('ruta inexistente -> 404 y JSON inválido -> 400', async () => {
     expect((await request(app).get('/api/nada')).status).toBe(404);
-    expect((await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{mal')).status).toBe(400);
+    const malo = await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{mal');
+    expect(malo.status).toBe(400);
+    // el mensaje debe poder leerlo cualquier persona, sin palabras técnicas
+    expect(malo.body.error).toMatch(/No pudimos leer los datos/);
+    expect(malo.body.error).not.toMatch(/JSON|SyntaxError|token/i);
   });
 });

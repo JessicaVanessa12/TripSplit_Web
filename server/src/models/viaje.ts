@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import db from '../config/db';
 import type { DatosViaje } from '../types/datos';
 
+// las fechas se piden como texto AAAA-MM-DD para que no cambien por la zona horaria
 const FECHAS = "DATE_FORMAT(fecha_inicio,'%Y-%m-%d') AS fecha_inicio, DATE_FORMAT(fecha_fin,'%Y-%m-%d') AS fecha_fin";
 
 // Crea el viaje y registra al creador como organizador (transacción)
@@ -21,6 +22,7 @@ export async function crear(d: DatosViaje, organizadorId: number) {
   } catch (e) { await cn.rollback(); throw e; } finally { cn.release(); }
 }
 
+// viajes en los que participa el usuario, con su rol en cada uno
 export async function listarDeUsuario(usuarioId: number) {
   const [rows] = await db.execute<RowDataPacket[]>(
     `SELECT v.id, v.nombre, v.destino, v.presupuesto_total, p.rol,
@@ -52,6 +54,7 @@ export async function agregarParticipante(viajeId: number | string, usuarioId: n
   await db.execute("INSERT INTO participantes_viaje (viaje_id, usuario_id, rol) VALUES (?, ?, 'participante')", [viajeId, usuarioId]);
 }
 
+// el organizador no se puede retirar, por eso la consulta excluye ese rol
 export async function retirarParticipante(viajeId: number | string, usuarioId: number | string): Promise<boolean> {
   const [r] = await db.execute<ResultSetHeader>("DELETE FROM participantes_viaje WHERE viaje_id = ? AND usuario_id = ? AND rol <> 'organizador'", [viajeId, usuarioId]);
   return r.affectedRows > 0;

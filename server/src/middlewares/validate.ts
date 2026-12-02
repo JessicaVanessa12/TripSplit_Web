@@ -1,4 +1,5 @@
-// Validación y saneamiento de entradas en el servidor (RNF-02)
+// Revisa y limpia lo que manda el usuario antes de que llegue a los controladores.
+// Si algo está mal se responde 400 con un mensaje y la lista de lo que hay que corregir.
 import type { NextFunction, Request, Response } from 'express';
 
 // lo que llega en el body no es de fiar, por eso cada campo se trata como unknown
@@ -48,17 +49,18 @@ const esquemas = {
   },
 };
 
+// devuelve el middleware que valida el esquema indicado y deja los datos limpios en req.datos
 export const validate = (nombre: keyof typeof esquemas) => (req: Request, res: Response, next: NextFunction): void => {
   const { e, datos } = esquemas[nombre](req.body || {});
-  if (e.length) { res.status(400).json({ error: 'Datos inválidos', detalles: e }); return; }
+  if (e.length) { res.status(400).json({ error: 'Revisa los datos que escribiste.', detalles: e }); return; }
   req.datos = datos;
   next();
 };
 
-// IDs de ruta: enteros positivos
+// los números que van en la dirección (como el id del viaje) deben ser enteros positivos
 export const validateIds = (req: Request, res: Response, next: NextFunction): void => {
   for (const v of Object.values(req.params)) {
-    if (!/^[1-9]\d{0,9}$/.test(v)) { res.status(400).json({ error: 'Identificador inválido' }); return; }
+    if (!/^[1-9]\d{0,9}$/.test(v)) { res.status(400).json({ error: 'La dirección que abriste no es válida.' }); return; }
   }
   next();
 };

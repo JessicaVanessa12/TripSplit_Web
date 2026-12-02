@@ -64,6 +64,7 @@ describe('errorHandler / notFound', () => {
   test('JSON malformado -> 400', () => {
     const res = mkRes(); errorHandler(Object.assign(new Error('x'), { type: 'entity.parse.failed' }), comoReq({}), comoRes(res), jest.fn());
     expect(res.statusCode).toBe(400);
+    expect(JSON.stringify(res.body)).not.toMatch(/JSON/);
   });
   test('cuerpo demasiado grande -> 413', () => {
     const res = mkRes(); errorHandler(Object.assign(new Error('x'), { status: 413 }), comoReq({}), comoRes(res), jest.fn());
