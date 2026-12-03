@@ -6,6 +6,8 @@ import cors from 'cors';
 import { notFound, errorHandler } from './middlewares/errorHandler';
 import authRoutes from './routes/auth';
 import viajesRoutes from './routes/viajes';
+import actividadesRoutes from './routes/actividades';
+import equipajesRoutes from './routes/equipajes';
 
 const app = express();
 // el orden importa: primero la seguridad y la lectura del JSON, después las rutas y al final los errores
@@ -17,11 +19,9 @@ app.use(express.static(path.join(__dirname, '../../client')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/viajes', viajesRoutes);
+app.use('/api/viajes/:id/actividades', actividadesRoutes);
+app.use('/api/viajes/:id/equipaje', equipajesRoutes);
 app.use('/api', notFound); // cualquier ruta /api que no exista
 app.use(errorHandler);
 
 export default app;
-
-// Modulo equipaje: registra la ruta anidada bajo /api/viajes/:id/equipaje.
-import equipajesRoutes from './routes/equipajes';
-app.use('/api/viajes/:id/equipaje', equipajesRoutes);
