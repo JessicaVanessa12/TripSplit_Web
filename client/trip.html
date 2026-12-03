@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,86 +7,108 @@
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/pages.css">
-    <title>Trip · TripSplit</title>
+    <title>Detalle del viaje · TripSplit</title>
 </head>
 <body>
     <header class="topbar">
         <a class="brand" href="trips.html">
             <span class="brand-mark">T</span>TripSplit
         </a>
-        <nav class="nav" aria-label="Main">
-            <a class="active" href="trips.html">Trips</a>
-            <a href="#" aria-disabled="true">Activity</a>
+        <nav class="nav" aria-label="Principal">
+            <a class="active" href="trips.html">Viajes</a>
+            <a href="#" aria-disabled="true">Actividad</a>
             <a href="#" aria-disabled="true">Balances</a>
         </nav>
         <div class="user">
             <span id="user-name"></span>
-            <button id="btn-logout" class="btn-ghost" type="button">Log out</button>
+            <button id="btn-logout" class="btn-ghost" type="button">Cerrar sesión</button>
         </div>
     </header>
 
     <main class="container">
         <p id="trip-msg" class="alert" role="alert"></p>
-        <a href="trips.html">← My trips</a>
+        <a href="trips.html">← Volver a mis viajes</a>
 
         <section class="card hero-card">
-            <div class="row">
-                <div>
-                    <span class="badge" id="t-role"></span>
-                    <h1 class="trip-title" id="t-name" style="margin-top:.5rem"></h1>
-                    <div class="meta">
-                        <span class="badge badge-ok" id="t-dest"></span>
-                        <span class="muted" id="t-dates"></span>
-                    </div>
-                </div>
-                <div class="stat">
-                    <small>Total budget</small>
-                    <strong id="t-budget" style="font-size:1.3rem"></strong>
-                </div>
+            <h1 id="t-name" class="trip-title"></h1>
+            <div class="meta">
+                <span id="t-dest" class="badge"></span>
+                <span id="t-dates" class="badge"></span>
+                <span id="t-budget" class="badge"></span>
+                <span id="t-role" class="badge badge-org"></span>
+                <span class="badge">Código: <span id="t-code" class="invite-code"></span></span>
             </div>
             <div class="row" style="margin-top:1rem">
                 <div class="person">
-                    <span id="t-faces"></span>
-                    <span class="muted" id="t-count"></span>
+                    <div id="t-faces"></div>
+                    <span id="t-count" class="muted"></span>
                 </div>
-                <span class="muted">Invite code: <span class="invite-code" id="t-code"></span></span>
             </div>
         </section>
 
-        <div class="tabs" role="tablist" aria-label="Trip sections">
-            <button class="tab active" type="button">Travelers</button>
-            <button class="tab" type="button" disabled>Itinerary · S3</button>
-            <button class="tab" type="button" disabled>Expenses · S3</button>
-            <button class="tab" type="button" disabled>Luggage · S4</button>
-            <button class="tab" type="button" disabled>Budget · S4</button>
-        </div>
-
         <div class="two-col">
-            <section class="card">
-                <h2>Travelers</h2>
-                <ul id="people" class="list"></ul>
-                <p id="people-msg" class="alert" role="alert"></p>
+            <section class="card" aria-labelledby="activities-heading">
+                <div class="row" style="margin-bottom:1rem">
+                    <div>
+                        <h2 id="activities-heading">Itinerario y actividades</h2>
+                        <p class="muted">Organiza planes por fecha y hora para el grupo.</p>
+                    </div>
+                </div>
+
+                <form id="activity-form" novalidate style="margin-bottom:1.25rem">
+                    <div class="field-grid">
+                        <label class="field">
+                            Título
+                            <input id="act-titulo" name="titulo" maxlength="150" placeholder="Ej. Visita al centro histórico" required>
+                        </label>
+                        <label class="field">
+                            Fecha
+                            <input id="act-fecha" name="fecha" type="date" required>
+                        </label>
+                        <label class="field">
+                            Hora
+                            <input id="act-hora" name="hora" type="time" required>
+                        </label>
+                        <label class="field">
+                            Lugar (opcional)
+                            <input id="act-lugar" name="lugar" maxlength="150" placeholder="Ej. Plaza principal">
+                        </label>
+                    </div>
+                    <label class="field">
+                        Descripción (opcional)
+                        <input id="act-descripcion" name="descripcion" maxlength="300" placeholder="Detalles o punto de encuentro">
+                    </label>
+
+                    <p id="activities-msg" class="alert" role="alert"></p>
+
+                    <div class="row" style="justify-content:flex-start">
+                        <button id="btn-save-activity" class="btn" type="submit">Agregar actividad</button>
+                        <button id="btn-cancel-activity" class="btn-ghost" type="button" hidden>Cancelar edición</button>
+                    </div>
+                </form>
+
+                <ul id="activities-list" class="list" aria-live="polite"></ul>
+                <p id="activities-empty" class="empty" hidden>Aún no hay actividades registradas en este viaje.</p>
             </section>
 
-            <aside class="card">
-                <h2>Add traveler</h2>
-                <p class="muted" style="margin-bottom:1rem">Only the organizer can add or remove people.</p>
-                <form id="add-form" novalidate hidden>
-                    <label class="field">
-                        Email
-                        <input name="correo" type="email" maxlength="150" placeholder="friend@example.com" required>
-                    </label>
-                    <button class="btn btn-block" type="submit">Add traveler</button>
-                </form>
-            </aside>
-        </div>
+            <section class="card" aria-labelledby="people-heading">
+                <h2 id="people-heading" style="margin-bottom:1rem">Participantes</h2>
 
-        <section class="card placeholder">
-            <span class="badge badge-soon">Coming next</span>
-            <h3>Itinerary, expenses, luggage and budget charts</h3>
-            <p>These sections are planned for Sprints 3 and 4.</p>
-        </section>
+                <form id="add-form" novalidate hidden style="margin-bottom:1rem">
+                    <label class="field">
+                        Agregar por correo
+                        <input name="correo" type="email" maxlength="150" placeholder="persona@ejemplo.com" required>
+                    </label>
+                    <button class="btn btn-block" type="submit">Agregar participante</button>
+                </form>
+
+                <p id="people-msg" class="alert" role="alert"></p>
+                <ul id="people" class="list"></ul>
+            </section>
+        </div>
     </main>
+
+    <footer class="footer">TripSplit · Finanzas compartidas en grupo</footer>
 
     <script src="node_modules/jquery/dist/jquery.min.js"></script>
     <script type="module" src="js/trip-page.js"></script>
