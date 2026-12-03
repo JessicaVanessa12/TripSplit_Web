@@ -21,3 +21,7 @@ app.use('/api', notFound); // cualquier ruta /api que no exista
 app.use(errorHandler);
 
 export default app;
+
+// Modulo actividades: registra la ruta anidada bajo /api/viajes/:id/actividades.
+import actividadesRoutes from './routes/actividades';
+app.use('/api/viajes/:id/actividades', actividadesRoutes);
