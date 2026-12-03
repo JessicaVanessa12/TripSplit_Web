@@ -11,6 +11,9 @@ router.get('/', c.listar);
 router.post('/', validate('viaje'), c.crear);
 // en las rutas con :id se revisa que el id sea válido, que el usuario participe en el viaje y, si hace falta, que sea organizador
 router.get('/:id', validateIds, requireTripMember, c.detalle);
+// editar y eliminar el viaje es solo del organizador; la confirmación al eliminar se pide en la pantalla
+router.put('/:id', validateIds, requireTripMember, requireOrganizer, validate('viaje'), c.editar);
+router.delete('/:id', validateIds, requireTripMember, requireOrganizer, c.eliminar);
 router.post('/:id/participantes', validateIds, requireTripMember, requireOrganizer, validate('participante'), c.agregarParticipante);
 router.delete('/:id/participantes/:usuarioId', validateIds, requireTripMember, requireOrganizer, c.retirarParticipante);
 

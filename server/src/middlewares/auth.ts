@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import * as Viaje from '../models/viaje';
+import * as viajeService from '../services/viajeService';
 
 // Revisa que la petición traiga un token válido (Authorization: Bearer ...) y guarda quién es el usuario en req.usuario
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
@@ -18,13 +18,13 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 // Verifica que el viaje exista y que el usuario participe (403 / 404)
 export async function requireTripMember(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const m = await Viaje.membresia(req.params.id, req.usuario!.id);
-    if (!m) {
-      const existe = await Viaje.buscarPorId(req.params.id);
+    const rol = await viajeService.obtenerRol(req.params.id, req.usuario!.id);
+    if (!rol) {
+      const existe = await viajeService.existe(req.params.id);
       res.status(existe ? 403 : 404).json({ error: existe ? 'No participas en este viaje' : 'Viaje no encontrado' });
       return;
     }
-    req.rol = m.rol;
+    req.rol = rol;
     next();
   } catch (err) { next(err); }
 }

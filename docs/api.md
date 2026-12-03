@@ -1,0 +1,176 @@
+# Contrato de la API de TripSplit
+
+Este documento dice qué rutas tiene el servidor, qué hay que mandarle y qué responde. Es lo que usan el cliente (Danna) y el servidor (Jessica) para trabajar al mismo tiempo sin pisarse.
+
+Si una ruta necesita cambiar, se avisa a la otra persona antes y se actualiza este archivo en el mismo Pull Request.
+
+## Reglas generales
+
+- Todas las rutas empiezan con `/api` y mandan y reciben JSON.
+- Todas, excepto registro y login, piden sesión con el encabezado `Authorization: Bearer <token>`.
+- Los montos son números con máximo 2 decimales. Las fechas llevan formato `AAAA-MM-DD` y las horas `HH:MM`.
+- Los ids van en la dirección y deben ser enteros positivos.
+- Las rutas de `/api/viajes/:id/...` piden que el usuario participe en el viaje. Los permisos especiales se indican en cada ruta.
+
+### Errores
+
+Todos los errores responden con este formato, siempre con un mensaje en español que cualquier persona entienda:
+
+```json
+{ "error": "Revisa los datos que escribiste.", "detalles": ["Correo inválido."] }
+```
+
+`detalles` solo aparece cuando hay varias cosas que corregir.
+
+| Código | Cuándo pasa |
+| --- | --- |
+| 400 | Datos mal escritos o ids inválidos |
+| 401 | No hay sesión, el token es inválido o expiró, o el correo o la contraseña son incorrectos |
+| 403 | El usuario no participa en el viaje o no es organizador cuando hace falta |
+| 404 | El viaje o el elemento no existe |
+| 409 | Ya existe (por ejemplo, correo repetido o participante repetido) |
+| 413 | Lo que se envió es demasiado grande |
+| 429 | Demasiados intentos de login o registro |
+| 500 | Error del servidor. Nunca incluye detalles técnicos |
+
+## Rutas que ya existen
+
+### Autenticación
+
+| Método y ruta | Cuerpo | Respuesta |
+| --- | --- | --- |
+| `POST /api/auth/registro` | `{ nombre, correo, contrasena }` | 201 `{ usuario: { id, nombre, correo }, token }` |
+| `POST /api/auth/login` | `{ correo, contrasena }` | 200 `{ usuario: { id, nombre, correo }, token }` |
+
+La contraseña lleva de 8 a 72 caracteres, con letras y números.
+
+### Viajes
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `POST /api/viajes` | Con sesión | `{ nombre, destino, fecha_inicio, fecha_fin, presupuesto_total }` | 201 con el viaje, su `organizador_id` y su `codigo_invitacion` |
+| `GET /api/viajes` | Con sesión | | 200 lista de `{ id, nombre, destino, fecha_inicio, fecha_fin, presupuesto_total, rol }` |
+| `GET /api/viajes/:id` | Participante | | 200 `{ id, nombre, destino, fecha_inicio, fecha_fin, presupuesto_total, organizador_id, codigo_invitacion, rol, participantes: [{ id, nombre, correo, rol }] }` |
+| `POST /api/viajes/:id/participantes` | Organizador | `{ correo }` | 201 `{ id, nombre, correo, rol: "participante" }` |
+| `DELETE /api/viajes/:id/participantes/:usuarioId` | Organizador | | 204 |
+
+`rol` es `organizador` o `participante`.
+
+## Rutas por construir
+
+### HU-06: editar y eliminar viaje (Jessica)
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `PUT /api/viajes/:id` | Organizador | `{ nombre, destino, fecha_inicio, fecha_fin, presupuesto_total }` | 200 con el viaje actualizado |
+| `DELETE /api/viajes/:id` | Organizador | | 204. También se borran sus actividades, gastos, pagos y equipaje |
+
+La confirmación antes de eliminar se pide en la pantalla (cliente), no en el servidor.
+
+### HU-07, HU-08 y HU-09: actividades del itinerario (Danna)
+
+Una actividad es `{ id, titulo, descripcion, lugar, fecha, hora, creado_por }`.
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `GET /api/viajes/:id/actividades` | Participante | | 200 lista ordenada por `fecha` y luego `hora`. Agrupar por día es trabajo de la pantalla |
+| `POST /api/viajes/:id/actividades` | Participante | `{ titulo, descripcion?, lugar?, fecha, hora }` | 201 con la actividad |
+| `PUT /api/viajes/:id/actividades/:actividadId` | Participante | Los mismos campos | 200 con la actividad actualizada |
+| `DELETE /api/viajes/:id/actividades/:actividadId` | Participante | | 204 |
+
+Reglas: el título es obligatorio, la hora tiene formato `HH:MM` y la fecha debe estar dentro de las fechas del viaje.
+
+### HU-10: gastos (Jessica)
+
+Un gasto es:
+
+```json
+{
+  "id": 7,
+  "descripcion": "Cena en Pontocho",
+  "monto": 184.00,
+  "categoria": "comida",
+  "fecha": "2026-10-13",
+  "pagado_por": { "id": 1, "nombre": "Sofía Morales" },
+  "partes": [
+    { "usuario_id": 1, "nombre": "Sofía Morales", "monto": 61.34 },
+    { "usuario_id": 2, "nombre": "Mateo Ruiz", "monto": 61.33 },
+    { "usuario_id": 3, "nombre": "Lucas Díaz", "monto": 61.33 }
+  ]
+}
+```
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `GET /api/viajes/:id/gastos` | Participante | | 200 lista de gastos, del más reciente al más antiguo |
+| `POST /api/viajes/:id/gastos` | Participante | `{ descripcion, monto, categoria, fecha, pagado_por, participantes: [ids] }` | 201 con el gasto |
+| `DELETE /api/viajes/:id/gastos/:gastoId` | Quien lo pagó o el organizador | | 204 |
+
+Reglas:
+- `monto` mayor a 0. `categoria` es `hospedaje`, `transporte`, `comida` u `otros`.
+- `participantes` tiene al menos una persona y todas participan en el viaje. `pagado_por` también.
+- El servidor reparte el monto en partes iguales, trabajando en centavos. El residuo se le suma a la primera persona de la lista, así la suma de las partes siempre es exactamente el monto.
+
+### HU-11: saldos (Jessica)
+
+`GET /api/viajes/:id/saldos` (participante) responde 200:
+
+```json
+{
+  "saldos": [
+    { "usuario_id": 1, "nombre": "Sofía Morales", "pagado": 184.00, "debe": 61.34, "neto": 122.66 },
+    { "usuario_id": 2, "nombre": "Mateo Ruiz", "pagado": 0, "debe": 61.33, "neto": -61.33 }
+  ],
+  "transferencias": [
+    { "de": { "id": 2, "nombre": "Mateo Ruiz" }, "a": { "id": 1, "nombre": "Sofía Morales" }, "monto": 61.33 }
+  ]
+}
+```
+
+Reglas:
+- `neto` = `pagado` menos `debe`, ajustado con los pagos de liquidación ya registrados. Si es positivo, le deben dinero. Si es negativo, debe.
+- La suma de todos los `neto` es 0.
+- `transferencias` es la lista mínima de pagos para dejar todo en cero.
+
+### HU-12: pagos de liquidación (Jessica)
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `POST /api/viajes/:id/pagos` | Participante | `{ a_usuario_id, monto }` | 201 `{ id, de_usuario_id, a_usuario_id, monto, fecha }` |
+
+Quien paga es siempre el usuario que tiene la sesión. Se rechaza con 400 si el pago es a uno mismo, si el monto es mayor a lo que se debe o si la otra persona no participa en el viaje. Al registrarlo, los saldos se recalculan solos.
+
+### HU-13: equipaje (Danna)
+
+Un ítem es `{ id, nombre, listo, asignado_a, creado_por }`, donde `asignado_a` es `{ id, nombre }` o `null`.
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+| --- | --- | --- | --- |
+| `GET /api/viajes/:id/equipaje` | Participante | | 200 lista de ítems |
+| `POST /api/viajes/:id/equipaje` | Participante | `{ nombre, asignado_a? }` | 201 con el ítem |
+| `PATCH /api/viajes/:id/equipaje/:itemId` | Participante | `{ listo: true }` o `{ listo: false }` | 200 con el ítem |
+| `DELETE /api/viajes/:id/equipaje/:itemId` | Participante | | 204 |
+
+El estado se guarda en la base de datos, por eso se conserva al recargar la página.
+
+### HU-14: presupuesto (Jessica, la pantalla es de Danna)
+
+`GET /api/viajes/:id/presupuesto` (participante) responde 200:
+
+```json
+{
+  "total": 3200.00,
+  "gastado": 2410.50,
+  "restante": 789.50,
+  "porcentaje": 75.3,
+  "excedido": false,
+  "por_categoria": [
+    { "categoria": "hospedaje", "total": 950.00 },
+    { "categoria": "transporte", "total": 820.00 },
+    { "categoria": "comida", "total": 440.50 },
+    { "categoria": "otros", "total": 200.00 }
+  ]
+}
+```
+
+`excedido` es verdadero cuando `gastado` supera a `total`. En ese caso `restante` es negativo y la pantalla muestra una alerta visual. `porcentaje` va redondeado a un decimal.
