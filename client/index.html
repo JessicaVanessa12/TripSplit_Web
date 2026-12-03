@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/pages.css">
-    <title>Sign in · TripSplit</title>
+    <title>Iniciar sesión · TripSplit</title>
 </head>
 <body>
     <main class="auth">
@@ -15,53 +15,54 @@
             <div class="brand">
                 <span class="brand-mark">T</span>TripSplit
             </div>
-            <h1>Travel together, split costs <span>without friction</span></h1>
-            <p class="muted">Say goodbye to endless spreadsheets and awkward conversations. Plan trips and share memories, not debts.</p>
+            <h1>Viaja en grupo, divide gastos <span>sin fricción</span></h1>
+            <p class="muted">Despídete de las hojas de cálculo interminables y las cuentas confusas. Organiza viajes y guarda recuerdos, no deudas.</p>
             <div class="auth-features">
                 <div class="card">
-                    <strong>Automatic expense tracking</strong>
-                    <p class="muted">Coming in Sprint 3</p>
+                    <strong>Control de gastos compartidos</strong>
+                    <p class="muted">Registra quién pagó y entre quiénes se divide cada gasto en partes iguales.</p>
                 </div>
                 <div class="card">
-                    <strong>Smart debt settlement</strong>
-                    <p class="muted">Coming in Sprint 3</p>
+                    <strong>Saldos y liquidaciones claras</strong>
+                    <p class="muted">Consulta quién le debe a quién, las transferencias sugeridas y registra pagos.</p>
                 </div>
                 <div class="card">
-                    <strong>Collaborative itinerary</strong>
-                    <p class="muted">Coming in Sprint 3</p>
+                    <strong>Itinerario, equipaje y presupuesto</strong>
+                    <p class="muted">Coordina actividades por día, revisa la lista de equipaje y sigue el presupuesto del grupo.</p>
                 </div>
             </div>
+            <p class="auth-note muted">Conexión protegida con sesión de usuario · Datos sincronizados para tu grupo de viaje</p>
         </section>
 
         <section class="auth-panel">
             <div class="auth-box">
                 <div class="tabs" role="tablist">
-                    <button id="tab-login" class="tab active" type="button">Sign in</button>
-                    <button id="tab-register" class="tab" type="button">Create account</button>
+                    <button id="tab-login" class="tab active" type="button">Iniciar sesión</button>
+                    <button id="tab-register" class="tab" type="button">Crear cuenta</button>
                 </div>
 
-                <h2 id="auth-title">Welcome back!</h2>
-                <p class="muted" style="margin-bottom:1.2rem">Enter your credentials to access your trips.</p>
+                <h2 id="auth-title">¡Te damos la bienvenida!</h2>
+                <p class="muted" style="margin-bottom:1.2rem">Escribe tus datos para entrar a tus viajes.</p>
 
                 <form id="auth-form" novalidate>
                     <label class="field" id="field-name" hidden>
-                        Full name
-                        <input id="auth-name" name="nombre" maxlength="100" autocomplete="name">
+                        Nombre completo
+                        <input id="auth-name" name="nombre" maxlength="100" autocomplete="name" placeholder="Tu nombre completo">
                     </label>
 
                     <label class="field">
-                        Email
-                        <input name="correo" type="email" maxlength="150" autocomplete="email" placeholder="name@example.com" required>
+                        Correo electrónico
+                        <input name="correo" type="email" maxlength="150" autocomplete="email" placeholder="nombre@ejemplo.com" required>
                     </label>
 
                     <label class="field">
-                        Password
-                        <input name="contrasena" type="password" maxlength="72" autocomplete="current-password" placeholder="8+ characters, letters and numbers" required>
+                        Contraseña
+                        <input name="contrasena" type="password" maxlength="72" autocomplete="current-password" placeholder="Mínimo 8 caracteres, letras y números" required>
                     </label>
 
                     <p id="auth-msg" class="alert" role="alert"></p>
 
-                    <button id="btn-submit" class="btn btn-block" type="submit">Sign in to TripSplit</button>
+                    <button id="btn-submit" class="btn btn-block" type="submit">Entrar a TripSplit</button>
                 </form>
             </div>
         </section>

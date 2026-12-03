@@ -1,18 +1,34 @@
-import { api } from './api.js';
+﻿import { api } from './api.js';
 import { el, form, notify, money, requireSession, tripStatus } from './ui.js';
 
 const user = requireSession();
 let trips = [];
 let filter = 'all';
 
+const statusLabel = {
+  ongoing: 'En curso',
+  upcoming: 'Próximo',
+  past: 'Pasado',
+};
+
 function card(t, i) {
   const rol = t.rol === 'organizador';
+  const estado = tripStatus(t);
   const cover = el('div', 'trip-cover v' + (i % 4))
-    .append(el('span', 'badge', tripStatus(t)), el('span', 'badge ' + (rol ? 'badge-org' : ''), rol ? 'Organizer' : 'Participant'));
-  const bar = el('div', 'progress').append(el('i')); // se llena en el Sprint 4 (gastos)
+    .append(
+      el('span', 'badge', statusLabel[estado] || estado),
+      el('span', 'badge ' + (rol ? 'badge-org' : ''), rol ? 'Organizador' : 'Participante')
+    );
+  // La barra de avance de gastos se completa cuando se cargan los gastos del viaje.
+  const bar = el('div', 'progress').append(el('i'));
   const body = el('div', 'trip-body')
-    .append(el('h3', '', t.nombre), el('p', 'muted', `${t.destino} · ${t.fecha_inicio} to ${t.fecha_fin}`),
-      el('p', '', 'Budget: ' + money(t.presupuesto_total)), bar, el('span', 'muted', 'View trip details →'));
+    .append(
+      el('h3', '', t.nombre),
+      el('p', 'muted', `${t.destino} · ${t.fecha_inicio} al ${t.fecha_fin}`),
+      el('p', '', 'Presupuesto: ' + money(t.presupuesto_total)),
+      bar,
+      el('span', 'muted', 'Ver detalles del viaje →')
+    );
   return el('button', 'card trip-card').attr('type', 'button').append(cover, body)
     .on('click', () => { location.href = 'trip.html?id=' + t.id; });
 }
@@ -28,10 +44,15 @@ function render() {
 }
 
 async function load() {
-  try { trips = await api('/viajes'); render(); } catch (err) { notify('trips-msg', err.message); }
+  try {
+    trips = await api('/viajes');
+    render();
+  } catch (err) {
+    notify('trips-msg', err.message);
+  }
 }
 
-$('#greeting').text(`Hi, ${user.nombre.split(' ')[0]}! Ready for your next adventure?`);
+$('#greeting').text(`¡Hola, ${user.nombre.split(' ')[0]}! ¿Listo para tu próxima aventura?`);
 $('.chip').on('click', function () {
   filter = $(this).data('filter');
   $('.chip').removeClass('active');
@@ -44,8 +65,12 @@ $('#trip-form').on('submit', async (e) => {
   e.preventDefault();
   try {
     await api('/viajes', 'POST', form(e.target));
-    e.target.reset(); $('#new-trip').prop('hidden', true); notify('form-msg', ''); load();
-  } catch (err) { notify('form-msg', err.message); }
+    e.target.reset();
+    $('#new-trip').prop('hidden', true);
+    notify('form-msg', '');
+    load();
+  } catch (err) {
+    notify('form-msg', err.message);
+  }
 });
 load();
-

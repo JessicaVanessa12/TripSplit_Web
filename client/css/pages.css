@@ -1,4 +1,4 @@
-.auth-features {
+﻿.auth-features {
     display: grid;
     gap: .6rem;
     margin-top: .5rem;
@@ -8,6 +8,11 @@
     padding: .8rem 1rem;
     box-shadow: none;
     background: rgba(255, 255, 255, .7);
+}
+
+.auth-note {
+    font-size: .82rem;
+    margin-top: .25rem;
 }
 
 .auth-box h2 {
