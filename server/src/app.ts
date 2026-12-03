@@ -21,3 +21,7 @@ app.use('/api', notFound); // cualquier ruta /api que no exista
 app.use(errorHandler);
 
 export default app;
+
+// Modulo equipaje: registra la ruta anidada bajo /api/viajes/:id/equipaje.
+import equipajesRoutes from './routes/equipajes';
+app.use('/api/viajes/:id/equipaje', equipajesRoutes);
