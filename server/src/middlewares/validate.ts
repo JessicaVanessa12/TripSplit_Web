@@ -87,3 +87,32 @@ export const validateIds = (req: Request, res: Response, next: NextFunction): vo
   }
   next();
 };
+
+// Modulo actividades: valida los datos de entrada antes de llegar al controlador.
+const esHora = (h: unknown): boolean => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h));
+
+Object.assign(esquemas, {
+  actividad(b: Cuerpo): Resultado {
+    const e: string[] = [];
+    const titulo = limpiar(b.titulo);
+    const descRaw = limpiar(b.descripcion);
+    const lugarRaw = limpiar(b.lugar);
+    const fecha = String(b.fecha ?? '');
+    const hora = String(b.hora ?? '');
+    if (!titulo || titulo.length > 150) e.push('El título es obligatorio (máx. 150 caracteres).');
+    if (descRaw.length > 300) e.push('La descripción no puede pasar de 300 caracteres.');
+    if (lugarRaw.length > 150) e.push('El lugar no puede pasar de 150 caracteres.');
+    if (!esFecha(fecha)) e.push('La fecha debe tener formato AAAA-MM-DD.');
+    if (!esHora(hora)) e.push('La hora debe tener formato HH:MM.');
+    return {
+      e,
+      datos: {
+        titulo,
+        descripcion: descRaw ? descRaw : null,
+        lugar: lugarRaw ? lugarRaw : null,
+        fecha,
+        hora,
+      },
+    };
+  },
+});
