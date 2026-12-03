@@ -3,6 +3,7 @@ import * as c from '../controllers/viajesController';
 import { requireAuth, requireTripMember, requireOrganizer } from '../middlewares/auth';
 import { validate, validateIds } from '../middlewares/validate';
 import gastosRoutes from './gastos';
+import saldosRoutes from './saldos';
 
 const router = Router();
 
@@ -17,6 +18,8 @@ router.put('/:id', validateIds, requireTripMember, requireOrganizer, validate('v
 router.delete('/:id', validateIds, requireTripMember, requireOrganizer, c.eliminar);
 // Gastos del viaje (HU-10): la ruta de gastos ya recibe al usuario validado como participante
 router.use('/:id/gastos', validateIds, requireTripMember, gastosRoutes);
+// Saldos del viaje (HU-11): quién le debe a quién
+router.use('/:id/saldos', validateIds, requireTripMember, saldosRoutes);
 router.post('/:id/participantes', validateIds, requireTripMember, requireOrganizer, validate('participante'), c.agregarParticipante);
 router.delete('/:id/participantes/:usuarioId', validateIds, requireTripMember, requireOrganizer, c.retirarParticipante);
 
