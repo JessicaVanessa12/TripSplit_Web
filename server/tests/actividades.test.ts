@@ -1,7 +1,5 @@
 ﻿process.env.NODE_ENV = 'test';
-import request from 'supertest';
-import app from '../src/app';
-import db from '../src/config/db';
+import { app, auth, db, registrar, request, resetDb } from './helpers';
 
 const A = { nombre: 'Ana', correo: 'ana.act@test.com', contrasena: 'clave1234' };
 const B = { nombre: 'Beto', correo: 'beto.act@test.com', contrasena: 'clave1234' };
@@ -14,32 +12,17 @@ const viajeBase = {
   presupuesto_total: '3200.00',
 };
 
-const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
-const registrar = async (u: object): Promise<string> =>
-  (await request(app).post('/api/auth/registro').send(u)).body.token;
-
 let tA = '';
 let tB = '';
 let tC = '';
 let viajeId = 0;
 
 beforeAll(async () => {
-  await db.query('SET FOREIGN_KEY_CHECKS=0');
-  for (const t of ['actividades', 'participantes_viaje', 'viajes', 'usuarios']) {
-    await db.query(`TRUNCATE TABLE ${t}`);
-  }
-  await db.query('SET FOREIGN_KEY_CHECKS=1');
+  await resetDb();
   [tA, tB, tC] = [await registrar(A), await registrar(B), await registrar(C)];
   const r = await request(app).post('/api/viajes').set(auth(tA)).send(viajeBase);
   viajeId = r.body.id;
-  const idB = (await request(app).get('/api/viajes').set(auth(tA))).body[0]
-    ? (await request(app).get(`/api/viajes/${viajeId}`).set(auth(tA))).body.participantes.find(
-        (p: { correo: string }) => p.correo === B.correo
-      ).id
-    : 0;
-  if (idB) {
-    await request(app).post(`/api/viajes/${viajeId}/participantes`).set(auth(tA)).send({ correo: B.correo });
-  }
+  await request(app).post(`/api/viajes/${viajeId}/participantes`).set(auth(tA)).send({ correo: B.correo });
 });
 
 afterAll(async () => {
