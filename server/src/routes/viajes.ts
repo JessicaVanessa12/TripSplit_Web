@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as c from '../controllers/viajesController';
 import { requireAuth, requireTripMember, requireOrganizer } from '../middlewares/auth';
 import { validate, validateIds } from '../middlewares/validate';
+import gastosRoutes from './gastos';
 
 const router = Router();
 
@@ -14,6 +15,8 @@ router.get('/:id', validateIds, requireTripMember, c.detalle);
 // editar y eliminar el viaje es solo del organizador; la confirmación al eliminar se pide en la pantalla
 router.put('/:id', validateIds, requireTripMember, requireOrganizer, validate('viaje'), c.editar);
 router.delete('/:id', validateIds, requireTripMember, requireOrganizer, c.eliminar);
+// Gastos del viaje (HU-10): la ruta de gastos ya recibe al usuario validado como participante
+router.use('/:id/gastos', validateIds, requireTripMember, gastosRoutes);
 router.post('/:id/participantes', validateIds, requireTripMember, requireOrganizer, validate('participante'), c.agregarParticipante);
 router.delete('/:id/participantes/:usuarioId', validateIds, requireTripMember, requireOrganizer, c.retirarParticipante);
 
