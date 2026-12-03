@@ -2,6 +2,7 @@ process.env.NODE_ENV = 'test';
 import request from 'supertest';
 import app from '../src/app';
 import db from '../src/config/db';
+import { resetDb } from './helpers';
 
 const A = { nombre: 'Ana', correo: 'ana@test.com', contrasena: 'clave1234' };
 const B = { nombre: 'Beto', correo: 'beto@test.com', contrasena: 'clave1234' };
@@ -13,9 +14,7 @@ const registrar = async (u: object) => (await request(app).post('/api/auth/regis
 let tA: string, tB: string, tC: string, viajeId: number;
 
 beforeAll(async () => {
-  await db.query('SET FOREIGN_KEY_CHECKS=0');
-  for (const t of ['participantes_viaje', 'viajes', 'usuarios']) await db.query(`TRUNCATE TABLE ${t}`);
-  await db.query('SET FOREIGN_KEY_CHECKS=1');
+  await resetDb();
   [tA, tB, tC] = [await registrar(A), await registrar(B), await registrar(C)];
 });
 afterAll(() => db.end());
