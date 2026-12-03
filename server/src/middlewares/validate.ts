@@ -64,3 +64,31 @@ export const validateIds = (req: Request, res: Response, next: NextFunction): vo
   }
   next();
 };
+
+// Modulo equipaje: valida la creación y el cambio de estado ("listo") de ítems.
+Object.assign(esquemas, {
+  equipajeCrear(b: Cuerpo): Resultado {
+    const e: string[] = [];
+    const nombre = limpiar(b.nombre);
+    let asignadoA: number | null = null;
+    if (!nombre || nombre.length > 120) {
+      e.push('El nombre del ítem es obligatorio (máx. 120 caracteres).');
+    }
+    if (b.asignado_a !== undefined && b.asignado_a !== null && String(b.asignado_a) !== '') {
+      const num = Number(b.asignado_a);
+      if (!Number.isInteger(num) || num <= 0) {
+        e.push('El usuario asignado debe ser un identificador válido.');
+      } else {
+        asignadoA = num;
+      }
+    }
+    return { e, datos: { nombre, asignado_a: asignadoA } };
+  },
+  equipajePatch(b: Cuerpo): Resultado {
+    const e: string[] = [];
+    if (typeof b.listo !== 'boolean') {
+      e.push('El campo "listo" debe ser verdadero o falso.');
+    }
+    return { e, datos: { listo: Boolean(b.listo) } };
+  },
+});
