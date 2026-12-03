@@ -1,3 +1,5 @@
+import type { Categoria } from '../models/gasto';
+
 // Forma de los datos que ya pasaron por validate() y llegan a los controladores
 export interface DatosRegistro { nombre: string; correo: string; contrasena: string }
 export interface DatosLogin { correo: string; contrasena: string }
@@ -12,3 +14,6 @@ export interface DatosActividad {
   fecha: string;
   hora: string;
 }
+
+export interface DatosGasto { descripcion: string; monto: number; categoria: Categoria; fecha: string; pagado_por: number; participantes: number[] }
+

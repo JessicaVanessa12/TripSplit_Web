@@ -1,5 +1,6 @@
 // Revisa y limpia lo que manda el usuario antes de que llegue a los controladores.
 // Si algo está mal se responde 400 con un mensaje y la lista de lo que hay que corregir.
+import { CATEGORIAS } from '../models/gasto';
 import type { NextFunction, Request, Response } from 'express';
 
 // lo que llega en el body no es de fiar, por eso cada campo se trata como unknown
@@ -9,6 +10,8 @@ type Resultado = { e: string[]; datos: object };
 const limpiar = (t: unknown): string => String(t ?? '').replace(/<[^>]*>/g, '').trim();
 const esFecha = (f: unknown): boolean => /^\d{4}-\d{2}-\d{2}$/.test(String(f)) && !Number.isNaN(Date.parse(String(f)));
 const esCorreo = (c: string): boolean => c.length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+// entero positivo o null si el valor no sirve
+const entero = (v: unknown): number | null => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 
 const esquemas = {
   registro(b: Cuerpo): Resultado {
@@ -42,6 +45,26 @@ const esquemas = {
     if (!Number.isFinite(presupuesto) || presupuesto > 99999999 || !/^\d+(\.\d{1,2})?$/.test(String(b.presupuesto_total)))
       e.push('Presupuesto numérico, mayor o igual a 0, con máximo 2 decimales.');
     return { e, datos: { nombre, destino, fecha_inicio: inicio, fecha_fin: fin, presupuesto_total: presupuesto } };
+  },
+  gasto(b: Cuerpo): Resultado {
+    const e: string[] = [];
+    const descripcion = limpiar(b.descripcion);
+    const monto = Number(b.monto);
+    const categoria = String(b.categoria);
+    const fecha = String(b.fecha);
+    const pagadoPor = entero(b.pagado_por);
+    // sin repetidos y respetando el orden en que se mandaron (la primera persona recibe lo que sobra del reparto)
+    const personas = Array.isArray(b.participantes) ? b.participantes.map(entero) : [];
+    const participantes = [...new Set(personas.filter((id): id is number => id !== null))];
+    if (!descripcion || descripcion.length > 200) e.push('Descripción obligatoria (máx. 200 caracteres).');
+    if (!Number.isFinite(monto) || monto <= 0 || monto > 99999999 || !/^\d+(\.\d{1,2})?$/.test(String(b.monto)))
+      e.push('Monto numérico mayor a 0, con máximo 2 decimales.');
+    if (!(CATEGORIAS as readonly string[]).includes(categoria)) e.push('Categoría inválida (hospedaje, transporte, comida u otros).');
+    if (!esFecha(fecha)) e.push('Fecha con formato AAAA-MM-DD.');
+    if (pagadoPor === null) e.push('Indica quién pagó el gasto.');
+    if (!participantes.length) e.push('Elige al menos una persona entre quienes se divide el gasto.');
+    else if (personas.includes(null) || personas.length > 50) e.push('La lista de personas del gasto no es válida.');
+    return { e, datos: { descripcion, monto, categoria, fecha, pagado_por: pagadoPor, participantes } };
   },
   participante(b: Cuerpo): Resultado {
     const correo = limpiar(b.correo).toLowerCase();
