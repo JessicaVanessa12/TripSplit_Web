@@ -106,6 +106,39 @@
                 <ul id="people" class="list"></ul>
             </section>
         </div>
+
+        <section class="card" aria-labelledby="luggage-heading" style="margin-top:1.5rem">
+            <div class="row" style="margin-bottom:1rem">
+                <div>
+                    <h2 id="luggage-heading">Lista de equipaje</h2>
+                    <p class="muted">Coordina qué lleva cada integrante y marca lo que ya está empacado.</p>
+                </div>
+            </div>
+
+            <form id="luggage-form" novalidate style="margin-bottom:1.25rem">
+                <div class="field-grid">
+                    <label class="field">
+                        Artículo o ítem
+                        <input id="luggage-nombre" name="nombre" maxlength="120" placeholder="Ej. Botiquín de primeros auxilios" required>
+                    </label>
+                    <label class="field">
+                        Asignar a (opcional)
+                        <select id="luggage-asignado" name="asignado_a">
+                            <option value="">Sin asignar</option>
+                        </select>
+                    </label>
+                </div>
+
+                <p id="luggage-msg" class="alert" role="alert"></p>
+
+                <div class="row" style="justify-content:flex-start">
+                    <button class="btn" type="submit">Agregar al equipaje</button>
+                </div>
+            </form>
+
+            <ul id="luggage-list" class="list" aria-live="polite"></ul>
+            <p id="luggage-empty" class="empty" hidden>Aún no hay artículos en la lista de equipaje.</p>
+        </section>
     </main>
 
     <footer class="footer">TripSplit · Finanzas compartidas en grupo</footer>
