@@ -1,4 +1,4 @@
-// Ayudantes para el DOM usando jQuery (se carga antes de estos módulos, en cada html).
+﻿// Ayudantes para el DOM usando jQuery (se carga antes de estos módulos, en cada html).
 // Siempre se usa .text() y nunca .html() para evitar XSS con datos de usuarios.
 import { session } from './api.js';
 
@@ -14,7 +14,7 @@ export const form = (f) => Object.fromEntries(new FormData(f));
 export function notify(id, text, ok = false) { $('#' + id).text(text).attr('class', 'alert' + (ok ? ' ok' : '')); }
 export function avatar(name) { return el('span', 'avatar', initials(name)).attr('title', name); }
 
-// Manda al login si no hay sesión y conecta el botón de cerrar sesión
+// Envía al inicio de sesión si no hay sesión activa y conecta el botón de cerrar sesión.
 export function requireSession() {
   const s = session.get();
   if (!s) { location.href = 'index.html'; return null; }
