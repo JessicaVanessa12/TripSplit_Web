@@ -72,6 +72,179 @@ async function loadActivities() {
   }
 }
 
+function populateExpenseParticipants(participantes) {
+  const payerSelect = $('#exp-pagador').empty();
+  const box = $('#exp-participantes').empty();
+
+  participantes.forEach((p) => {
+    payerSelect.append(el('option', '', p.nombre).attr('value', String(p.id)));
+
+    const chk = $('<input type="checkbox" class="exp-part-chk">')
+      .val(String(p.id))
+      .prop('checked', true);
+    const lbl = el('label', 'person', p.nombre)
+      .css({ gap: '0.35rem', cursor: 'pointer' })
+      .prepend(chk);
+    box.append(lbl);
+  });
+}
+
+function renderExpenses(items) {
+  const list = $('#expenses-list').empty();
+  $('#expenses-empty').prop('hidden', items.length > 0);
+  items.forEach((g) => {
+    const pagadorNombre = g.pagado_por?.nombre || 'Participante';
+    const info = el('div').append(
+      el('strong', '', g.descripcion),
+      el('div', 'muted', `${g.fecha} · ${g.categoria} · Pagó: ${pagadorNombre}`)
+    );
+
+    const montoBadge = el('span', 'badge', money(g.monto));
+    const btnDelete = el('button', 'btn-ghost', 'Eliminar')
+      .attr('type', 'button')
+      .on('click', async () => {
+        try {
+          await api(`/viajes/${id}/gastos/${g.id}`, 'DELETE');
+          notify('expenses-msg', 'Gasto eliminado.', true);
+          await Promise.all([loadExpenses(), loadBalances()]);
+        } catch (err) {
+          notify('expenses-msg', err.message);
+        }
+      });
+
+    const right = el('div', 'person').append(montoBadge, btnDelete);
+    list.append(el('li').append(info, right));
+  });
+}
+
+async function loadExpenses() {
+  try {
+    const items = await api(`/viajes/${id}/gastos`);
+    renderExpenses(items);
+  } catch (err) {
+    notify('expenses-msg', err.message);
+  }
+}
+
+function renderBalances(data) {
+  const saldos = Array.isArray(data?.saldos) ? data.saldos : [];
+  const transferencias = Array.isArray(data?.transferencias) ? data.transferencias : [];
+
+  const balList = $('#balances-list').empty();
+  saldos.forEach((s) => {
+    const netoNum = Number(s.neto || 0);
+    const estado = netoNum > 0.009
+      ? `Le deben ${money(netoNum)}`
+      : netoNum < -0.009
+        ? `Debe ${money(Math.abs(netoNum))}`
+        : 'A mano';
+
+    const info = el('div').append(
+      el('strong', '', s.nombre),
+      el('div', 'muted', `Pagó: ${money(s.pagado)} · Parte: ${money(s.debe)}`)
+    );
+    balList.append(el('li').append(info, el('span', 'badge', estado)));
+  });
+
+  const trList = $('#transfers-list').empty();
+  transferencias.forEach((tr) => {
+    const deNombre = tr.de?.nombre || 'Integrante';
+    const aNombre = tr.a?.nombre || 'Integrante';
+    trList.append(
+      el('li').append(
+        el('span', '', `${deNombre} → ${aNombre}`),
+        el('strong', '', money(tr.monto))
+      )
+    );
+  });
+
+  $('#balances-empty').prop('hidden', transferencias.length > 0);
+}
+
+async function loadBalances() {
+  try {
+    const data = await api(`/viajes/${id}/saldos`);
+    renderBalances(data);
+  } catch (err) {
+    notify('balances-msg', err.message);
+  }
+}
+
+function renderLuggage(items) {
+  const list = $('#luggage-list').empty();
+  $('#luggage-empty').prop('hidden', items.length > 0);
+  items.forEach((item) => {
+    const checkbox = $('<input type="checkbox">')
+      .prop('checked', Boolean(item.listo))
+      .attr('aria-label', `Marcar ${item.nombre} como listo`)
+      .on('change', async (e) => {
+        const nuevoEstado = Boolean(e.target.checked);
+        try {
+          await api(`/viajes/${id}/equipaje/${item.id}`, 'PATCH', { listo: nuevoEstado });
+          notify('luggage-msg', nuevoEstado ? 'Artículo marcado como listo.' : 'Artículo marcado como pendiente.', true);
+          await loadLuggage();
+        } catch (err) {
+          notify('luggage-msg', err.message);
+          await loadLuggage();
+        }
+      });
+
+    const titulo = el('strong', '', item.nombre);
+    if (item.listo) {
+      titulo.css('text-decoration', 'line-through');
+    }
+
+    const detalleTexto = item.asignado_a
+      ? `Asignado a: ${item.asignado_a.nombre}`
+      : 'Sin asignar';
+
+    const info = el('div').append(
+      titulo,
+      el('div', 'muted', detalleTexto)
+    );
+
+    const left = el('div', 'person').append(checkbox, info);
+
+    const badgeEstado = el(
+      'span',
+      'badge ' + (item.listo ? 'badge-org' : ''),
+      item.listo ? 'Listo' : 'Pendiente'
+    );
+
+    const btnDelete = el('button', 'btn-ghost', 'Eliminar')
+      .attr('type', 'button')
+      .on('click', async () => {
+        try {
+          await api(`/viajes/${id}/equipaje/${item.id}`, 'DELETE');
+          notify('luggage-msg', 'Artículo eliminado del equipaje.', true);
+          await loadLuggage();
+        } catch (err) {
+          notify('luggage-msg', err.message);
+        }
+      });
+
+    const actions = el('div', 'person').append(badgeEstado, btnDelete);
+    list.append(el('li').append(left, actions));
+  });
+}
+
+async function loadLuggage() {
+  try {
+    const items = await api(`/viajes/${id}/equipaje`);
+    renderLuggage(items);
+  } catch (err) {
+    notify('luggage-msg', err.message);
+  }
+}
+
+function populateLuggageAssigneeSelect(participantes) {
+  const select = $('#luggage-asignado').empty();
+  select.append(el('option', '', 'Sin asignar').attr('value', ''));
+  participantes.forEach((p) => {
+    select.append(el('option', '', p.nombre).attr('value', String(p.id)));
+  });
+}
+
 async function load() {
   let t;
   try {
@@ -92,6 +265,8 @@ async function load() {
   $('#t-count').text(t.participantes.length + ' viajeros');
   $('#t-faces').empty().append(...t.participantes.map((p) => avatar(p.nombre)));
   $('#add-form').prop('hidden', !org);
+  populateLuggageAssigneeSelect(t.participantes);
+  populateExpenseParticipants(t.participantes);
 
   const ul = $('#people').empty();
   t.participantes.forEach((p) => {
@@ -115,7 +290,7 @@ async function load() {
     ul.append(el('li').append(who, right));
   });
 
-  await loadActivities();
+  await Promise.all([loadActivities(), loadExpenses(), loadBalances(), loadLuggage()]);
 }
 
 $('#btn-cancel-activity').on('click', () => {
@@ -138,6 +313,60 @@ $('#activity-form').on('submit', async (e) => {
     await loadActivities();
   } catch (err) {
     notify('activities-msg', err.message);
+  }
+});
+
+$('#btn-select-all-exp').on('click', () => {
+  $('.exp-part-chk').prop('checked', true);
+});
+
+$('#expense-form').on('submit', async (e) => {
+  e.preventDefault();
+  const raw = form(e.target);
+  const seleccionados = $('.exp-part-chk:checked')
+    .map((_, chk) => Number($(chk).val()))
+    .get()
+    .filter((n) => Number.isInteger(n) && n > 0);
+
+  const payload = {
+    descripcion: raw.descripcion,
+    monto: raw.monto,
+    categoria: raw.categoria,
+    fecha: raw.fecha,
+    pagado_por: Number(raw.pagado_por),
+    participantes: seleccionados,
+  };
+
+  try {
+    await api(`/viajes/${id}/gastos`, 'POST', payload);
+    e.target.reset();
+    $('.exp-part-chk').prop('checked', true);
+    notify('expenses-msg', 'Gasto registrado.', true);
+    await Promise.all([loadExpenses(), loadBalances()]);
+  } catch (err) {
+    notify('expenses-msg', err.message);
+  }
+});
+
+$('#btn-refresh-balances').on('click', async () => {
+  notify('balances-msg', '');
+  await loadBalances();
+});
+
+$('#luggage-form').on('submit', async (e) => {
+  e.preventDefault();
+  const raw = form(e.target);
+  const payload = {
+    nombre: raw.nombre,
+    asignado_a: raw.asignado_a ? Number(raw.asignado_a) : null,
+  };
+  try {
+    await api(`/viajes/${id}/equipaje`, 'POST', payload);
+    e.target.reset();
+    notify('luggage-msg', 'Artículo agregado al equipaje.', true);
+    await loadLuggage();
+  } catch (err) {
+    notify('luggage-msg', err.message);
   }
 });
 
