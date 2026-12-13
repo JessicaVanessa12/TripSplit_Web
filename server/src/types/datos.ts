@@ -25,3 +25,6 @@ export interface DatosCrearEquipaje {
 export interface DatosPatchEquipaje {
   listo: boolean;
 }
+
+export interface DatosNuevoPago { a_usuario_id: number; monto: number }
+
