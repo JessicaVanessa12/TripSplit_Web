@@ -30,9 +30,11 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 2. Instalar las dependencias del cliente: `cd client` y luego `npm install` (instala jQuery).
 3. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
 4. Importar el esquema (desde la raíz del proyecto): `mysql -u root -p tripsplit < server/database/schema.sql`.
+   En Windows con XAMPP, inicia MySQL desde XAMPP Control Panel. Si PowerShell no reconoce `mysql`, agrega el directorio de XAMPP al PATH de esa sesión: `$env:Path += ';C:\xampp\mysql\bin'` (ajusta la ruta si instalaste XAMPP en otro lugar). Para importar el esquema desde PowerShell, ejecuta la redirección dentro de `cmd.exe`: `cmd.exe /c "mysql -u root -p tripsplit < server\database\schema.sql"`.
 5. Dentro de `server/`, copiar `.env.example` a `.env`, completar los valores y generar el `JWT_SECRET` aleatorio con:
    `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
    La contraseña de `DB_PASSWORD` debe ser fuerte y la defines tú al crear el usuario de MySQL (no usar contraseñas de ejemplo).
+   `CORS_ORIGIN` debe ser el origen HTTP/HTTPS del cliente (por ejemplo, `http://localhost:3000`), sin ruta ni slash final; el servidor no inicia si falta o es inválido.
    (nunca subir `.env`).
 6. Dentro de `server/`, ejecutar `npm start` (compila el TypeScript a `server/dist` y arranca) y abrir http://localhost:3000.
 

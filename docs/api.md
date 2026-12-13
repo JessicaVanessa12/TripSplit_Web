@@ -33,7 +33,7 @@ Todos los errores responden con este formato, siempre con un mensaje en español
 | 429 | Demasiados intentos de login o registro |
 | 500 | Error del servidor. Nunca incluye detalles técnicos |
 
-## Rutas que ya existen
+## Autenticación y viajes
 
 ### Autenticación
 
@@ -65,7 +65,7 @@ La confirmación antes de eliminar se pide en la pantalla (cliente), no en el se
 `rol` es `organizador` o `participante`.
 El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se aceptan minúsculas o mayúsculas. Al rechazar una solicitud se elimina y la persona puede volver a solicitar acceso más tarde. Agregar por correo sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
 
-## Rutas por construir
+## Actividades, gastos, saldos, pagos, equipaje y presupuesto
 
 ### HU-07, HU-08 y HU-09: actividades del itinerario (Danna)
 
