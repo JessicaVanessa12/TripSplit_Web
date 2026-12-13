@@ -1,4 +1,4 @@
-﻿// Rutas de equipaje dentro de un viaje (/api/viajes/:id/equipaje).
+// Rutas de equipaje dentro de un viaje (/api/viajes/:id/equipaje).
 import { Router } from 'express';
 import * as c from '../controllers/equipajesController';
 import { requireAuth, requireTripMember } from '../middlewares/auth';
@@ -10,7 +10,7 @@ router.use(requireAuth, validateIds, requireTripMember);
 
 router.get('/', c.listar);
 router.post('/', validate('equipajeCrear'), c.crear);
-router.patch('/:itemId', validate('equipajePatch'), c.actualizarListo);
-router.delete('/:itemId', c.eliminar);
+router.patch('/:itemId', validateIds, validate('equipajePatch'), c.actualizarListo);
+router.delete('/:itemId', validateIds, c.eliminar);
 
 export default router;
