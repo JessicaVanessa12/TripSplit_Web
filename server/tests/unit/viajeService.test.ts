@@ -96,4 +96,40 @@ describe('viajeService', () => {
     ds.retirarParticipante.mockResolvedValueOnce(false);
     await expect(viajeService.retirarParticipante('1', '2')).rejects.toMatchObject({ status: 404 });
   });
+
+  test('solicitarUnion crea una solicitud pendiente y rechaza código inválido, miembros o duplicados', async () => {
+    ds.buscarIdPorCodigo.mockResolvedValue(1);
+    ds.rolDeUsuario.mockResolvedValue(null);
+    ds.crearSolicitudUnion.mockResolvedValue(7);
+    await expect(viajeService.solicitarUnion('ABCD1234', 2))
+      .resolves.toEqual({ id: 7, viaje_id: 1, estado: 'pendiente' });
+
+    ds.buscarIdPorCodigo.mockResolvedValue(null);
+    await expect(viajeService.solicitarUnion('BADCODE1', 2)).rejects.toMatchObject({ status: 404 });
+
+    ds.buscarIdPorCodigo.mockResolvedValue(1);
+    ds.rolDeUsuario.mockResolvedValue('participante');
+    await expect(viajeService.solicitarUnion('ABCD1234', 2)).rejects.toMatchObject({ status: 409 });
+
+    ds.rolDeUsuario.mockResolvedValue(null);
+    ds.crearSolicitudUnion.mockResolvedValue(null);
+    await expect(viajeService.solicitarUnion('ABCD1234', 2)).rejects.toMatchObject({ status: 409 });
+  });
+
+  test('listar, aceptar y rechazar solicitudes delegan al data source y notifican si no existen', async () => {
+    const pendientes = [{ id: 7, usuario_id: 2, nombre: 'Beto', correo: 'b@b.com' }];
+    ds.listarSolicitudesUnion.mockResolvedValue(pendientes);
+    await expect(viajeService.listarSolicitudesUnion('1')).resolves.toEqual(pendientes);
+
+    const participante = { id: 2, nombre: 'Beto', correo: 'b@b.com', rol: 'participante' as const };
+    ds.aceptarSolicitudUnion.mockResolvedValue(participante);
+    await expect(viajeService.aceptarSolicitudUnion('1', '7')).resolves.toEqual(participante);
+    ds.aceptarSolicitudUnion.mockResolvedValue(null);
+    await expect(viajeService.aceptarSolicitudUnion('1', '8')).rejects.toMatchObject({ status: 404 });
+
+    ds.rechazarSolicitudUnion.mockResolvedValueOnce(true);
+    await expect(viajeService.rechazarSolicitudUnion('1', '7')).resolves.toBeUndefined();
+    ds.rechazarSolicitudUnion.mockResolvedValueOnce(false);
+    await expect(viajeService.rechazarSolicitudUnion('1', '8')).rejects.toMatchObject({ status: 404 });
+  });
 });
