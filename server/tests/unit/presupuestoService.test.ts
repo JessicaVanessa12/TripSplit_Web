@@ -1,0 +1,85 @@
+process.env.NODE_ENV = 'test';
+
+import * as gastoDataSource from '../../src/dataSources/gastoDataSource';
+import * as viajeDataSource from '../../src/dataSources/viajeDataSource';
+import { calcularPresupuesto, obtener } from '../../src/services/presupuestoService';
+import Viaje from '../../src/models/viaje';
+
+jest.mock('../../src/dataSources/gastoDataSource');
+jest.mock('../../src/dataSources/viajeDataSource');
+
+const unViaje = (presupuesto_total: number) => new Viaje({
+  id: 1, nombre: 'Kioto', destino: 'Japón', fecha_inicio: '2026-10-12', fecha_fin: '2026-10-24',
+  presupuesto_total, organizador_id: 9, codigo_invitacion: 'ABCD1234',
+});
+
+beforeEach(() => jest.resetAllMocks());
+
+describe('calcularPresupuesto', () => {
+  test('sin gastos: todo el presupuesto queda disponible y las 4 categorías salen en cero', () => {
+    expect(calcularPresupuesto(3200, [])).toEqual({
+      total: 3200, gastado: 0, restante: 3200, porcentaje: 0, excedido: false,
+      por_categoria: [
+        { categoria: 'hospedaje', total: 0 }, { categoria: 'transporte', total: 0 },
+        { categoria: 'comida', total: 0 }, { categoria: 'otros', total: 0 },
+      ],
+    });
+  });
+
+  test('con gastos en varias categorías', () => {
+    const r = calcularPresupuesto(3200, [
+      { categoria: 'comida', total: 440.5 }, { categoria: 'hospedaje', total: 950 },
+      { categoria: 'otros', total: 200 }, { categoria: 'transporte', total: 820 },
+    ]);
+    expect(r).toMatchObject({ total: 3200, gastado: 2410.5, restante: 789.5, porcentaje: 75.3, excedido: false });
+    // siempre en el mismo orden, sin importar cómo lleguen
+    expect(r.por_categoria.map((c) => c.categoria)).toEqual(['hospedaje', 'transporte', 'comida', 'otros']);
+    expect(r.por_categoria.map((c) => c.total)).toEqual([950, 820, 440.5, 200]);
+  });
+
+  test('si se pasa del presupuesto: restante negativo, porcentaje mayor a 100 y excedido', () => {
+    const r = calcularPresupuesto(3200, [{ categoria: 'hospedaje', total: 3410.5 }]);
+    expect(r).toMatchObject({ gastado: 3410.5, restante: -210.5, porcentaje: 106.6, excedido: true });
+  });
+
+  test('gastar exactamente el presupuesto no cuenta como excedido', () => {
+    const r = calcularPresupuesto(100, [{ categoria: 'otros', total: 100 }]);
+    expect(r).toMatchObject({ restante: 0, porcentaje: 100, excedido: false });
+  });
+
+  test('presupuesto en 0: sin gastos es 0% y con gastos es 100% y excedido', () => {
+    expect(calcularPresupuesto(0, [])).toMatchObject({ porcentaje: 0, excedido: false });
+    expect(calcularPresupuesto(0, [{ categoria: 'otros', total: 5 }])).toMatchObject({ porcentaje: 100, excedido: true, restante: -5 });
+  });
+
+  test('los centavos no dejan errores de decimales', () => {
+    const r = calcularPresupuesto(1, [{ categoria: 'otros', total: 0.1 }, { categoria: 'comida', total: 0.2 }]);
+    expect(r.gastado).toBe(0.3);
+    expect(r.restante).toBe(0.7);
+  });
+
+  test('si una categoría llega repetida se suman sus totales', () => {
+    const r = calcularPresupuesto(100, [{ categoria: 'comida', total: 10.01 }, { categoria: 'comida', total: 20.02 }]);
+    expect(r.por_categoria.find((c) => c.categoria === 'comida')?.total).toBe(30.03);
+  });
+
+  test('el porcentaje lleva un decimal', () => {
+    expect(calcularPresupuesto(3, [{ categoria: 'otros', total: 1 }]).porcentaje).toBe(33.3);
+    expect(calcularPresupuesto(3, [{ categoria: 'otros', total: 2 }]).porcentaje).toBe(66.7);
+  });
+});
+
+describe('presupuestoService.obtener', () => {
+  test('junta el presupuesto del viaje con los totales por categoría', async () => {
+    jest.mocked(viajeDataSource.buscarPorId).mockResolvedValue(unViaje(500));
+    jest.mocked(gastoDataSource.totalesPorCategoria).mockResolvedValue([{ categoria: 'comida', total: 125 }]);
+    const r = await obtener('1');
+    expect(r).toMatchObject({ total: 500, gastado: 125, restante: 375, porcentaje: 25 });
+    expect(gastoDataSource.totalesPorCategoria).toHaveBeenCalledWith('1');
+  });
+
+  test('404 si el viaje no existe', async () => {
+    jest.mocked(viajeDataSource.buscarPorId).mockResolvedValue(null);
+    await expect(obtener('1')).rejects.toMatchObject({ status: 404 });
+  });
+});

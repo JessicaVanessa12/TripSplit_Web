@@ -5,6 +5,7 @@ import { validate, validateIds } from '../middlewares/validate';
 import gastosRoutes from './gastos';
 import saldosRoutes from './saldos';
 import pagosRoutes from './pagos';
+import presupuestoRoutes from './presupuesto';
 
 const router = Router();
 
@@ -23,6 +24,8 @@ router.use('/:id/gastos', validateIds, requireTripMember, gastosRoutes);
 router.use('/:id/saldos', validateIds, requireTripMember, saldosRoutes);
 // Pagos de liquidación (HU-12): pagar lo que se debe
 router.use('/:id/pagos', validateIds, requireTripMember, pagosRoutes);
+// Presupuesto del viaje (HU-14): cuánto se lleva gastado y cuánto queda
+router.use('/:id/presupuesto', validateIds, requireTripMember, presupuestoRoutes);
 router.post('/:id/participantes', validateIds, requireTripMember, requireOrganizer, validate('participante'), c.agregarParticipante);
 router.delete('/:id/participantes/:usuarioId', validateIds, requireTripMember, requireOrganizer, c.retirarParticipante);
 
