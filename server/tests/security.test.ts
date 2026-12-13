@@ -1,6 +1,7 @@
 process.env.NODE_ENV = 'test';
 import jwt from 'jsonwebtoken';
 import { app, db, auth, resetDb, registrar, request } from './helpers';
+import { isValidCorsOrigin } from '../src/config/security';
 
 const U = (n: string) => ({ nombre: n, correo: `${n.toLowerCase()}@test.com`, contrasena: 'clave1234' });
 const viaje = { nombre: 'Playa', destino: 'Cancún', fecha_inicio: '2026-12-01', fecha_fin: '2026-12-05', presupuesto_total: '1000' };
@@ -14,6 +15,16 @@ describe('Seguridad (HU-01 a HU-05)', () => {
     const r = await request(app).get('/api/viajes');
     expect(r.headers['x-content-type-options']).toBe('nosniff');
     expect(r.headers['x-powered-by']).toBeUndefined();
+  });
+  test('CORS solo permite el origen configurado', async () => {
+    const origin = process.env.CORS_ORIGIN;
+    if (!isValidCorsOrigin(origin)) throw new Error('CORS_ORIGIN debe ser válido para esta prueba.');
+
+    const permitido = await request(app).get('/api/viajes').set('Origin', origin);
+    const rechazado = await request(app).get('/api/viajes').set('Origin', 'https://origen-no-autorizado.example');
+
+    expect(permitido.headers['access-control-allow-origin']).toBe(origin);
+    expect(rechazado.headers['access-control-allow-origin']).toBeUndefined();
   });
   test('token expirado -> 401', async () => {
     const t = jwt.sign({ id: 1, nombre: 'x' }, process.env.JWT_SECRET as string, { expiresIn: -5 });
