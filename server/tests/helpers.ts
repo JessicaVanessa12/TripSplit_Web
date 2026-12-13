@@ -7,7 +7,7 @@ export async function resetDb(): Promise<void> {
   await db.query('SET FOREIGN_KEY_CHECKS=0');
   // se vacían todas las tablas: si quedan filas sueltas de gastos o pagos, los viajes nuevos
   // (que vuelven a empezar en id 1) las heredarían y las pruebas darían resultados raros
-  const tablas = ['pagos', 'gasto_participantes', 'gastos', 'actividades', 'items_equipaje', 'participantes_viaje', 'viajes', 'usuarios'];
+  const tablas = ['pagos', 'gasto_participantes', 'gastos', 'actividades', 'items_equipaje', 'solicitudes_union', 'participantes_viaje', 'viajes', 'usuarios'];
   for (const t of tablas) await db.query(`TRUNCATE TABLE ${t}`);
   await db.query('SET FOREIGN_KEY_CHECKS=1');
 }

@@ -4,6 +4,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import db from '../config/db';
 import Viaje from '../models/viaje';
 import type { Participante, Rol, ViajeDeUsuario } from '../models/viaje';
+import type { SolicitudUnion } from '../models/solicitudUnion';
 import type { DatosViaje as DatosFormulario } from '../types/datos';
 
 // las fechas se piden como texto AAAA-MM-DD para que no cambien por la zona horaria
@@ -75,11 +76,92 @@ export async function participantes(viajeId: number | string): Promise<Participa
 }
 
 export async function agregarParticipante(viajeId: number | string, usuarioId: number): Promise<void> {
-  await db.execute("INSERT INTO participantes_viaje (viaje_id, usuario_id, rol) VALUES (?, ?, 'participante')", [viajeId, usuarioId]);
+  const cn = await db.getConnection();
+  try {
+    await cn.beginTransaction();
+    await cn.execute("INSERT INTO participantes_viaje (viaje_id, usuario_id, rol) VALUES (?, ?, 'participante')", [viajeId, usuarioId]);
+    await cn.execute('DELETE FROM solicitudes_union WHERE viaje_id = ? AND usuario_id = ?', [viajeId, usuarioId]);
+    await cn.commit();
+  } catch (error) {
+    await cn.rollback();
+    throw error;
+  } finally {
+    cn.release();
+  }
 }
 
 // el organizador no se puede retirar, por eso la consulta excluye ese rol
 export async function retirarParticipante(viajeId: number | string, usuarioId: number | string): Promise<boolean> {
   const [r] = await db.execute<ResultSetHeader>("DELETE FROM participantes_viaje WHERE viaje_id = ? AND usuario_id = ? AND rol <> 'organizador'", [viajeId, usuarioId]);
+  return r.affectedRows > 0;
+}
+
+export async function buscarIdPorCodigo(codigo: string): Promise<number | null> {
+  const [rows] = await db.execute<RowDataPacket[]>('SELECT id FROM viajes WHERE codigo_invitacion = ?', [codigo]);
+  return rows[0] ? Number(rows[0].id) : null;
+}
+
+function esEntradaDuplicada(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ER_DUP_ENTRY';
+}
+
+export async function crearSolicitudUnion(viajeId: number, usuarioId: number): Promise<number | null> {
+  try {
+    const [r] = await db.execute<ResultSetHeader>(
+      'INSERT INTO solicitudes_union (viaje_id, usuario_id) VALUES (?, ?)', [viajeId, usuarioId]);
+    return r.insertId;
+  } catch (error) {
+    if (esEntradaDuplicada(error)) return null;
+    throw error;
+  }
+}
+
+export async function listarSolicitudesUnion(viajeId: number | string): Promise<SolicitudUnion[]> {
+  const [rows] = await db.execute<RowDataPacket[]>(
+    `SELECT s.id, u.id AS usuario_id, u.nombre, u.correo
+     FROM solicitudes_union s JOIN usuarios u ON u.id = s.usuario_id
+     WHERE s.viaje_id = ? ORDER BY s.solicitada_en, s.id`, [viajeId]);
+  return rows.map((f) => ({
+    id: Number(f.id), usuario_id: Number(f.usuario_id), nombre: f.nombre, correo: f.correo,
+  }));
+}
+
+export async function aceptarSolicitudUnion(viajeId: number | string, solicitudId: number | string): Promise<Participante | null> {
+  const cn = await db.getConnection();
+  try {
+    await cn.beginTransaction();
+    const [solicitudes] = await cn.execute<RowDataPacket[]>(
+      `SELECT s.usuario_id, u.nombre, u.correo
+       FROM solicitudes_union s JOIN usuarios u ON u.id = s.usuario_id
+       WHERE s.id = ? AND s.viaje_id = ? FOR UPDATE`, [solicitudId, viajeId]);
+    const solicitud = solicitudes[0];
+    if (!solicitud) {
+      await cn.rollback();
+      return null;
+    }
+
+    const [miembros] = await cn.execute<RowDataPacket[]>(
+      'SELECT rol FROM participantes_viaje WHERE viaje_id = ? AND usuario_id = ? FOR UPDATE',
+      [viajeId, solicitud.usuario_id]);
+    const rol = miembros[0] ? miembros[0].rol as Rol : 'participante';
+    if (!miembros[0]) {
+      await cn.execute(
+        "INSERT INTO participantes_viaje (viaje_id, usuario_id, rol) VALUES (?, ?, 'participante')",
+        [viajeId, solicitud.usuario_id]);
+    }
+    await cn.execute('DELETE FROM solicitudes_union WHERE id = ?', [solicitudId]);
+    await cn.commit();
+    return { id: Number(solicitud.usuario_id), nombre: solicitud.nombre, correo: solicitud.correo, rol };
+  } catch (error) {
+    await cn.rollback();
+    throw error;
+  } finally {
+    cn.release();
+  }
+}
+
+export async function rechazarSolicitudUnion(viajeId: number | string, solicitudId: number | string): Promise<boolean> {
+  const [r] = await db.execute<ResultSetHeader>(
+    'DELETE FROM solicitudes_union WHERE id = ? AND viaje_id = ?', [solicitudId, viajeId]);
   return r.affectedRows > 0;
 }

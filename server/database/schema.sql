@@ -50,6 +50,16 @@ FOR EACH ROW
 INSERT INTO participantes_viaje (viaje_id, usuario_id, rol)
 VALUES (NEW.id, NEW.organizador_id, 'organizador');
 
+CREATE TABLE solicitudes_union (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    viaje_id INT NOT NULL,
+    usuario_id INT NOT NULL,
+    solicitada_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (viaje_id, usuario_id),
+    FOREIGN KEY (viaje_id) REFERENCES viajes (id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+);
+
 CREATE TABLE actividades (
     id INT AUTO_INCREMENT PRIMARY KEY,
     viaje_id INT NOT NULL,

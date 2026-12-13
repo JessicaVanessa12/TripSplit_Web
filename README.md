@@ -39,7 +39,7 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 El cliente (`client/`) tiene su propio `package.json`. Lo sirve el mismo servidor, así que no se ejecuta aparte.
 
 ## Pruebas de integración
-Las pruebas vacían las tablas `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
+Las pruebas vacían las tablas de `tripsplit_test`, incluidas `solicitudes_union`, `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
 
 1. Crear una base de datos aislada: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit_test CHARACTER SET utf8mb4;"`.
 2. Importar el esquema: `mysql -u root -p tripsplit_test < server/database/schema.sql`.

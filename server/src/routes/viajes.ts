@@ -11,6 +11,7 @@ const router = Router();
 
 // todas las rutas de viajes piden sesión iniciada
 router.use(requireAuth);
+router.post('/unirse', validate('codigoInvitacion'), c.solicitarUnion);
 router.get('/', c.listar);
 router.post('/', validate('viaje'), c.crear);
 // en las rutas con :id se revisa que el id sea válido, que el usuario participe en el viaje y, si hace falta, que sea organizador
@@ -28,5 +29,8 @@ router.use('/:id/pagos', validateIds, requireTripMember, pagosRoutes);
 router.use('/:id/presupuesto', validateIds, requireTripMember, presupuestoRoutes);
 router.post('/:id/participantes', validateIds, requireTripMember, requireOrganizer, validate('participante'), c.agregarParticipante);
 router.delete('/:id/participantes/:usuarioId', validateIds, requireTripMember, requireOrganizer, c.retirarParticipante);
+router.get('/:id/solicitudes-union', validateIds, requireTripMember, requireOrganizer, c.listarSolicitudesUnion);
+router.post('/:id/solicitudes-union/:solicitudId/aceptar', validateIds, requireTripMember, requireOrganizer, c.aceptarSolicitudUnion);
+router.delete('/:id/solicitudes-union/:solicitudId', validateIds, requireTripMember, requireOrganizer, c.rechazarSolicitudUnion);
 
 export default router;

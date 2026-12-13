@@ -120,6 +120,13 @@ const esquemas = {
     const correo = limpiar(b.correo).toLowerCase();
     return { e: esCorreo(correo) ? [] : ['Correo inválido.'], datos: { correo } };
   },
+  codigoInvitacion(b: Cuerpo): Resultado {
+    const codigo = typeof b.codigo_invitacion === 'string' ? b.codigo_invitacion.trim().toUpperCase() : '';
+    return {
+      e: /^[A-F0-9]{8}$/.test(codigo) ? [] : ['El código de invitación debe tener 8 caracteres válidos.'],
+      datos: { codigo_invitacion: codigo },
+    };
+  },
 };
 
 // devuelve el middleware que valida el esquema indicado y deja los datos limpios en req.datos

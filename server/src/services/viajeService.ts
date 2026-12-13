@@ -5,6 +5,7 @@ import * as usuarioService from './usuarioService';
 import ErrorServicio from './errorServicio';
 import type Viaje from '../models/viaje';
 import type { Participante, Rol, ViajeDeUsuario } from '../models/viaje';
+import type { SolicitudUnion } from '../models/solicitudUnion';
 import type { DatosViaje } from '../types/datos';
 
 const NO_ENCONTRADO = 'Viaje no encontrado';
@@ -54,4 +55,29 @@ export async function agregarParticipante(viajeId: string, correo: string): Prom
 export async function retirarParticipante(viajeId: string, usuarioId: string): Promise<void> {
   if (!(await viajeDataSource.retirarParticipante(viajeId, usuarioId)))
     throw new ErrorServicio(404, 'Participante no encontrado (el organizador no se puede retirar)');
+}
+
+export async function solicitarUnion(codigo: string, usuarioId: number): Promise<{ id: number; viaje_id: number; estado: 'pendiente' }> {
+  const viajeId = await viajeDataSource.buscarIdPorCodigo(codigo);
+  if (viajeId === null) throw new ErrorServicio(404, 'El código de invitación no es válido');
+  if (await viajeDataSource.rolDeUsuario(viajeId, usuarioId))
+    throw new ErrorServicio(409, 'Ya participas en este viaje');
+  const solicitudId = await viajeDataSource.crearSolicitudUnion(viajeId, usuarioId);
+  if (solicitudId === null) throw new ErrorServicio(409, 'Ya enviaste una solicitud para este viaje');
+  return { id: solicitudId, viaje_id: viajeId, estado: 'pendiente' };
+}
+
+export function listarSolicitudesUnion(viajeId: string): Promise<SolicitudUnion[]> {
+  return viajeDataSource.listarSolicitudesUnion(viajeId);
+}
+
+export async function aceptarSolicitudUnion(viajeId: string, solicitudId: string): Promise<Participante> {
+  const participante = await viajeDataSource.aceptarSolicitudUnion(viajeId, solicitudId);
+  if (!participante) throw new ErrorServicio(404, 'Solicitud no encontrada');
+  return participante;
+}
+
+export async function rechazarSolicitudUnion(viajeId: string, solicitudId: string): Promise<void> {
+  if (!(await viajeDataSource.rechazarSolicitudUnion(viajeId, solicitudId)))
+    throw new ErrorServicio(404, 'Solicitud no encontrada');
 }

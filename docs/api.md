@@ -53,19 +53,19 @@ La contraseña lleva de 8 a 72 caracteres, con letras y números.
 | `GET /api/viajes/:id` | Participante | | 200 `{ id, nombre, destino, fecha_inicio, fecha_fin, presupuesto_total, organizador_id, codigo_invitacion, rol, participantes: [{ id, nombre, correo, rol }] }` |
 | `POST /api/viajes/:id/participantes` | Organizador | `{ correo }` | 201 `{ id, nombre, correo, rol: "participante" }` |
 | `DELETE /api/viajes/:id/participantes/:usuarioId` | Organizador | | 204 |
-
-`rol` es `organizador` o `participante`.
-
-## Rutas por construir
-
-### HU-06: editar y eliminar viaje (Jessica)
-
-| Método y ruta | Quién | Cuerpo | Respuesta |
-| --- | --- | --- | --- |
-| `PUT /api/viajes/:id` | Organizador | `{ nombre, destino, fecha_inicio, fecha_fin, presupuesto_total }` | 200 con el viaje actualizado |
+| `PUT /api/viajes/:id` | Organizador | `{ nombre, destino, fecha_inicio, fecha_fin, presupuesto_total }` | 200 con el viaje actualizado; no cambia el organizador ni el código de invitación |
 | `DELETE /api/viajes/:id` | Organizador | | 204. También se borran sus actividades, gastos, pagos y equipaje |
+| `POST /api/viajes/unirse` | Con sesión | `{ codigo_invitacion }` | 201 `{ id, viaje_id, estado: "pendiente" }` |
+| `GET /api/viajes/:id/solicitudes-union` | Organizador | | 200 lista de `{ id, usuario_id, nombre, correo }` pendientes |
+| `POST /api/viajes/:id/solicitudes-union/:solicitudId/aceptar` | Organizador | | 200 `{ id, nombre, correo, rol: "participante" }` |
+| `DELETE /api/viajes/:id/solicitudes-union/:solicitudId` | Organizador | | 204 |
 
 La confirmación antes de eliminar se pide en la pantalla (cliente), no en el servidor.
+
+`rol` es `organizador` o `participante`.
+El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se aceptan minúsculas o mayúsculas. Al rechazar una solicitud se elimina y la persona puede volver a solicitar acceso más tarde. Agregar por correo sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
+
+## Rutas por construir
 
 ### HU-07, HU-08 y HU-09: actividades del itinerario (Danna)
 
