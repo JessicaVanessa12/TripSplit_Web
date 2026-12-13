@@ -95,6 +95,19 @@
             </form>
         </section>
 
+        <section class="card" aria-labelledby="join-trip-heading" style="margin-bottom:1.5rem">
+            <h2 id="join-trip-heading" style="margin-bottom:.5rem">¿Te invitaron a un viaje?</h2>
+            <p class="muted">Ingresa el código que te compartió el anfitrión. Tu solicitud quedará pendiente hasta que la acepte.</p>
+            <form id="join-trip-form" novalidate>
+                <label class="field">
+                    Código de invitación
+                    <input id="join-trip-code" name="codigo_invitacion" maxlength="8" minlength="8" pattern="[A-Fa-f0-9]{8}" placeholder="Ej. A1B2C3D4" autocomplete="off" autocapitalize="characters" required>
+                </label>
+                <p id="join-trip-msg" class="alert" role="alert" aria-live="polite"></p>
+                <button class="btn" type="submit">Solicitar unirme</button>
+            </form>
+        </section>
+
         <section id="trip-list" class="grid-cards" aria-live="polite"></section>
         <p id="empty" class="empty" hidden>Todavía no tienes viajes aquí. Crea tu primer viaje para empezar.</p>
     </main>

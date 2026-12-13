@@ -38,6 +38,7 @@
                 <span id="t-role" class="badge badge-org"></span>
                 <span class="badge">Código: <span id="t-code" class="invite-code"></span></span>
             </div>
+            <p class="muted" style="margin-top:.75rem">Comparte este código para que otras personas soliciten unirse al viaje.</p>
             <div class="row" style="margin-top:1rem">
                 <div class="person">
                     <div id="t-faces"></div>
@@ -104,6 +105,14 @@
 
                 <p id="people-msg" class="alert" role="alert"></p>
                 <ul id="people" class="list"></ul>
+
+                <section id="join-requests-section" aria-labelledby="join-requests-heading" hidden style="margin-top:1.25rem">
+                    <h3 id="join-requests-heading" style="margin-bottom:.5rem">Solicitudes para unirse</h3>
+                    <p class="muted">Acepta o rechaza las solicitudes enviadas con el código de invitación.</p>
+                    <p id="join-requests-msg" class="alert" role="alert" aria-live="polite"></p>
+                    <ul id="join-requests" class="list" aria-live="polite"></ul>
+                    <p id="join-requests-empty" class="empty" hidden>No hay solicitudes pendientes.</p>
+                </section>
             </section>
         </div>
 

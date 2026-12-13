@@ -265,6 +265,7 @@ async function load() {
   $('#t-count').text(t.participantes.length + ' viajeros');
   $('#t-faces').empty().append(...t.participantes.map((p) => avatar(p.nombre)));
   $('#add-form').prop('hidden', !org);
+  $('#join-requests-section').prop('hidden', !org);
   populateLuggageAssigneeSelect(t.participantes);
   populateExpenseParticipants(t.participantes);
 
@@ -290,7 +291,52 @@ async function load() {
     ul.append(el('li').append(who, right));
   });
 
-  await Promise.all([loadActivities(), loadExpenses(), loadBalances(), loadLuggage()]);
+  await Promise.all([
+    loadActivities(),
+    loadExpenses(),
+    loadBalances(),
+    loadLuggage(),
+    org ? loadJoinRequests() : Promise.resolve(),
+  ]);
+}
+
+function renderJoinRequests(solicitudes) {
+  const list = $('#join-requests').empty();
+  $('#join-requests-empty').prop('hidden', solicitudes.length > 0);
+  solicitudes.forEach((solicitud) => {
+    const info = el('div').append(
+      el('strong', '', solicitud.nombre),
+      el('div', 'muted', solicitud.correo)
+    );
+    const aceptar = el('button', 'btn', 'Aceptar').attr('type', 'button').on('click', async () => {
+      try {
+        await api(`/viajes/${id}/solicitudes-union/${solicitud.id}/aceptar`, 'POST');
+        notify('join-requests-msg', 'Solicitud aceptada.', true);
+        await load();
+      } catch (err) {
+        notify('join-requests-msg', err.message);
+      }
+    });
+    const rechazar = el('button', 'btn-ghost', 'Rechazar').attr('type', 'button').on('click', async () => {
+      try {
+        await api(`/viajes/${id}/solicitudes-union/${solicitud.id}`, 'DELETE');
+        notify('join-requests-msg', 'Solicitud rechazada.', true);
+        await load();
+      } catch (err) {
+        notify('join-requests-msg', err.message);
+      }
+    });
+    list.append(el('li').append(info, el('div', 'person').append(aceptar, rechazar)));
+  });
+}
+
+async function loadJoinRequests() {
+  try {
+    const solicitudes = await api(`/viajes/${id}/solicitudes-union`);
+    renderJoinRequests(solicitudes);
+  } catch (err) {
+    notify('join-requests-msg', err.message);
+  }
 }
 
 $('#btn-cancel-activity').on('click', () => {

@@ -73,4 +73,20 @@ $('#trip-form').on('submit', async (e) => {
     notify('form-msg', err.message);
   }
 });
+$('#join-trip-code').on('input', function () {
+  $(this).val($(this).val().toUpperCase());
+});
+$('#join-trip-form').on('submit', async (e) => {
+  e.preventDefault();
+  const submit = $(e.currentTarget).find('[type="submit"]').prop('disabled', true);
+  try {
+    await api('/viajes/unirse', 'POST', form(e.currentTarget));
+    e.currentTarget.reset();
+    notify('join-trip-msg', 'Solicitud enviada. El anfitrión debe aceptarla para que el viaje aparezca en tu lista.', true);
+  } catch (err) {
+    notify('join-trip-msg', err.message);
+  } finally {
+    submit.prop('disabled', false);
+  }
+});
 load();
