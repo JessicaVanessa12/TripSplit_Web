@@ -53,3 +53,10 @@ export async function listar(viajeId: string): Promise<Gasto[]> {
 export async function eliminar(gastoId: string | number): Promise<void> {
   await db.execute('DELETE FROM gastos WHERE id = ?', [gastoId]);
 }
+
+// suma de los gastos del viaje por categoría (solo vienen las categorías que tienen gastos)
+export async function totalesPorCategoria(viajeId: string): Promise<{ categoria: Categoria; total: number }[]> {
+  const [rows] = await db.execute<RowDataPacket[]>(
+    'SELECT categoria, SUM(monto) AS total FROM gastos WHERE viaje_id = ? GROUP BY categoria', [viajeId]);
+  return rows.map((f) => ({ categoria: f.categoria as Categoria, total: Number(f.total) }));
+}
