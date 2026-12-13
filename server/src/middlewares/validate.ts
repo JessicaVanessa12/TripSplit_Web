@@ -107,6 +107,15 @@ const esquemas = {
     }
     return { e, datos: { listo: Boolean(b.listo) } };
   },
+  pago(b: Cuerpo): Resultado {
+    const e: string[] = [];
+    const aUsuario = entero(b.a_usuario_id);
+    const monto = Number(b.monto);
+    if (aUsuario === null) e.push('Elige a quién le vas a pagar.');
+    if (!Number.isFinite(monto) || monto <= 0 || monto > 99999999 || !/^\d+(\.\d{1,2})?$/.test(String(b.monto)))
+      e.push('Monto numérico mayor a 0, con máximo 2 decimales.');
+    return { e, datos: { a_usuario_id: aUsuario, monto } };
+  },
   participante(b: Cuerpo): Resultado {
     const correo = limpiar(b.correo).toLowerCase();
     return { e: esCorreo(correo) ? [] : ['Correo inválido.'], datos: { correo } };
