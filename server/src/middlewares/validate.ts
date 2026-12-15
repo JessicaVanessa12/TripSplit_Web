@@ -1,6 +1,7 @@
 // Revisa y limpia lo que manda el usuario antes de que llegue a los controladores.
 // Si algo está mal se responde 400 con un mensaje y la lista de lo que hay que corregir.
 import { CATEGORIAS } from '../models/gasto';
+import { fechaValida, idValido, montoValido } from '../dataSources/guardas';
 import type { NextFunction, Request, Response } from 'express';
 
 // lo que llega en el body no es de fiar, por eso cada campo se trata como unknown
@@ -8,10 +9,32 @@ type Cuerpo = Record<string, unknown>;
 type Resultado = { e: string[]; datos: object };
 
 const limpiar = (t: unknown): string => String(t ?? '').replace(/<[^>]*>/g, '').trim();
-const esFecha = (f: unknown): boolean => /^\d{4}-\d{2}-\d{2}$/.test(String(f)) && !Number.isNaN(Date.parse(String(f)));
+const esFecha = (f: unknown): boolean => typeof f === 'string' && fechaValida(f);
 const esCorreo = (c: string): boolean => c.length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
 // entero positivo o null si el valor no sirve
 const entero = (v: unknown): number | null => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
+const enteroEstricto = (v: unknown): number | null =>
+  idValido(v) ? Number(v) : null;
+
+function validarEquipaje(b: Cuerpo): Resultado {
+  const e: string[] = [];
+  const nombre = limpiar(b.nombre);
+  const tipo = b.tipo === undefined ? 'compartido' : typeof b.tipo === 'string' ? limpiar(b.tipo) : '';
+  const categoria = b.categoria === undefined ? 'general' : typeof b.categoria === 'string' ? limpiar(b.categoria) : '';
+  const prioridad = b.prioridad === undefined ? 'media' : typeof b.prioridad === 'string' ? limpiar(b.prioridad) : '';
+  let asignadoA: number | null = null;
+
+  if (!nombre || nombre.length > 120) e.push('El nombre del ítem es obligatorio (máx. 120 caracteres).');
+  if (tipo !== 'personal' && tipo !== 'compartido') e.push('El tipo debe ser personal o compartido.');
+  if (!categoria || categoria.length > 40) e.push('La categoría es obligatoria (máx. 40 caracteres).');
+  if (!['baja', 'media', 'alta'].includes(prioridad)) e.push('La prioridad debe ser baja, media o alta.');
+  if (b.asignado_a !== undefined && b.asignado_a !== null && b.asignado_a !== '') {
+    asignadoA = enteroEstricto(b.asignado_a);
+    if (asignadoA === null) e.push('El usuario asignado debe ser un identificador válido.');
+  }
+
+  return { e, datos: { nombre, tipo, categoria, prioridad, asignado_a: asignadoA } };
+}
 
 const esquemas = {
   registro(b: Cuerpo): Resultado {
@@ -73,32 +96,45 @@ const esquemas = {
     const lugar = limpiar(b.lugar);
     const fecha = String(b.fecha ?? '');
     const hora = String(b.hora ?? '');
+    const categoria = b.categoria === undefined ? 'general' : typeof b.categoria === 'string' ? limpiar(b.categoria) : '';
+    const horaFinAusente = b.hora_fin === undefined || b.hora_fin === null || b.hora_fin === '';
+    const horaFin = horaFinAusente ? null : typeof b.hora_fin === 'string' ? b.hora_fin : '';
+    const costoAusente = b.costo_estimado === undefined || b.costo_estimado === null || b.costo_estimado === '';
+    const costoValido = costoAusente || montoValido(b.costo_estimado);
+    const costoEstimado = costoAusente ? null : costoValido ? Number(b.costo_estimado) : null;
+    const responsableAusente = b.responsable_id === undefined || b.responsable_id === null || b.responsable_id === '';
+    const responsableId = responsableAusente ? null : enteroEstricto(b.responsable_id);
     if (!titulo || titulo.length > 150) e.push('El título es obligatorio (máx. 150 caracteres).');
     if (descripcion.length > 300) e.push('La descripción no puede pasar de 300 caracteres.');
     if (lugar.length > 150) e.push('El lugar no puede pasar de 150 caracteres.');
     if (!esFecha(fecha)) e.push('La fecha debe tener formato AAAA-MM-DD.');
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) e.push('La hora debe tener formato HH:MM.');
+    if (!categoria || categoria.length > 40) e.push('La categoría es obligatoria (máx. 40 caracteres).');
+    if (!horaFinAusente && (!horaFin || !/^([01]\d|2[0-3]):[0-5]\d$/.test(horaFin) || horaFin <= hora)) {
+      e.push('La hora de fin debe ser posterior a la hora de inicio y tener formato HH:MM.');
+    }
+    if (!costoValido) e.push('El costo estimado debe ser mayor o igual a 0 y tener máximo 2 decimales.');
+    if (!responsableAusente && responsableId === null) e.push('El responsable debe ser un identificador válido.');
     return {
       e,
-      datos: { titulo, descripcion: descripcion || null, lugar: lugar || null, fecha, hora },
+      datos: {
+        titulo,
+        descripcion: descripcion || null,
+        lugar: lugar || null,
+        categoria,
+        fecha,
+        hora,
+        hora_fin: horaFin,
+        costo_estimado: costoEstimado,
+        responsable_id: responsableId,
+      },
     };
   },
   equipajeCrear(b: Cuerpo): Resultado {
-    const e: string[] = [];
-    const nombre = limpiar(b.nombre);
-    let asignadoA: number | null = null;
-    if (!nombre || nombre.length > 120) {
-      e.push('El nombre del ítem es obligatorio (máx. 120 caracteres).');
-    }
-    if (b.asignado_a !== undefined && b.asignado_a !== null && String(b.asignado_a) !== '') {
-      const num = Number(b.asignado_a);
-      if (!Number.isInteger(num) || num <= 0) {
-        e.push('El usuario asignado debe ser un identificador válido.');
-      } else {
-        asignadoA = num;
-      }
-    }
-    return { e, datos: { nombre, asignado_a: asignadoA } };
+    return validarEquipaje(b);
+  },
+  equipajeActualizar(b: Cuerpo): Resultado {
+    return validarEquipaje(b);
   },
   equipajePatch(b: Cuerpo): Resultado {
     const e: string[] = [];

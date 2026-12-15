@@ -59,16 +59,40 @@ describe('Equipaje del viaje (HU-13)', () => {
     expect((await request(app).get('/api/viajes/abc/equipaje').set(auth(tA))).status).toBe(400);
   });
 
-  test('crea ítem, cambia estado listo con PATCH, lista y elimina con DELETE', async () => {
+  test('crea y edita el detalle con POST/PUT; PATCH conserva el estado y DELETE elimina', async () => {
     const creado = await request(app).post(baseUrl()).set(auth(tA)).send({
       nombre: 'Bloqueador solar',
+      tipo: 'compartido',
+      categoria: 'cuidado personal',
+      prioridad: 'alta',
       asignado_a: idB,
     });
     expect(creado.status).toBe(201);
     expect(creado.body.listo).toBe(false);
+    expect(creado.body).toMatchObject({
+      tipo: 'compartido',
+      categoria: 'cuidado personal',
+      prioridad: 'alta',
+    });
     expect(creado.body.asignado_a).toEqual({ id: idB, nombre: 'Beto' });
 
     const itemId = creado.body.id;
+    const detalleActualizado = await request(app).put(`${baseUrl()}/${itemId}`).set(auth(tB)).send({
+      nombre: 'Bloqueador solar SPF 50',
+      tipo: 'personal',
+      categoria: 'cuidado personal',
+      prioridad: 'media',
+    });
+    expect(detalleActualizado.status).toBe(200);
+    expect(detalleActualizado.body).toMatchObject({
+      nombre: 'Bloqueador solar SPF 50',
+      tipo: 'personal',
+      categoria: 'cuidado personal',
+      prioridad: 'media',
+      asignado_a: { id: creado.body.creado_por, nombre: 'Ana' },
+      listo: false,
+    });
+
     const marcado = await request(app).patch(`${baseUrl()}/${itemId}`).set(auth(tB)).send({ listo: true });
     expect(marcado.status).toBe(200);
     expect(marcado.body.listo).toBe(true);
@@ -86,6 +110,44 @@ describe('Equipaje del viaje (HU-13)', () => {
     expect((await request(app).patch(`${baseUrl()}/${itemId}`).set(auth(tA)).send({ listo: true })).status).toBe(404);
   });
 
+  test('asigna automáticamente los artículos personales a quien los crea', async () => {
+    const personal = await request(app).post(baseUrl()).set(auth(tB)).send({
+      nombre: 'Pasaporte',
+      tipo: 'personal',
+      categoria: 'documentos',
+      prioridad: 'alta',
+    });
+    expect(personal.status).toBe(201);
+    expect(personal.body.asignado_a).toEqual({ id: personal.body.creado_por, nombre: 'Beto' });
+
+    const compartido = await request(app).post(baseUrl()).set(auth(tA)).send({
+      nombre: 'Botiquín',
+      tipo: 'compartido',
+    });
+    expect(compartido.status).toBe(201);
+    expect(compartido.body.asignado_a).toBeNull();
+  });
+
+  test('el resumen cuenta artículos listos y pendientes y recalcula el porcentaje', async () => {
+    await db.query('DELETE FROM items_equipaje');
+    expect((await request(app).get(`${baseUrl()}/resumen`).set(auth(tA))).body)
+      .toEqual({ total: 0, listos: 0, pendientes: 0, porcentaje: 0 });
+    const personal = await request(app).post(baseUrl()).set(auth(tA)).send({
+      nombre: 'Pasaporte',
+      tipo: 'personal',
+    });
+    const compartido = await request(app).post(baseUrl()).set(auth(tA)).send({
+      nombre: 'Botiquín',
+      tipo: 'compartido',
+    });
+    await request(app).patch(`${baseUrl()}/${personal.body.id}`).set(auth(tA)).send({ listo: true });
+
+    const resumen = await request(app).get(`${baseUrl()}/resumen`).set(auth(tB));
+    expect(resumen.status).toBe(200);
+    expect(resumen.body).toEqual({ total: 2, listos: 1, pendientes: 1, porcentaje: 50 });
+    expect(compartido.status).toBe(201);
+  });
+
   test('rechaza nombre vacío, listo no booleano o asignado fuera del viaje', async () => {
     expect((await request(app).post(baseUrl()).set(auth(tA)).send({ nombre: '' })).status).toBe(400);
     if (idC) {
@@ -93,5 +155,18 @@ describe('Equipaje del viaje (HU-13)', () => {
     }
     const creado = await request(app).post(baseUrl()).set(auth(tA)).send({ nombre: 'Mochila' });
     expect((await request(app).patch(`${baseUrl()}/${creado.body.id}`).set(auth(tA)).send({ listo: 'si' })).status).toBe(400);
+    expect((await request(app).put(`${baseUrl()}/${creado.body.id}`).set(auth(tA)).send({
+      nombre: 'Mochila', tipo: 'grupal',
+    })).status).toBe(400);
+    expect((await request(app).put(`${baseUrl()}/${creado.body.id}`).set(auth(tA)).send({
+      nombre: 'Mochila', tipo: 'compartido', categoria: 'general', prioridad: 'urgente',
+    })).status).toBe(400);
+    expect((await request(app).put(`${baseUrl()}/${creado.body.id}`).set(auth(tA)).send({
+      nombre: 'Mochila',
+      tipo: 'compartido',
+      categoria: 'general',
+      prioridad: 'media',
+      asignado_a: idC,
+    })).status).toBe(400);
   });
 });

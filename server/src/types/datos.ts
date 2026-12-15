@@ -13,18 +13,35 @@ export interface DatosActividad {
   titulo: string;
   descripcion: string | null;
   lugar: string | null;
+  categoria: string;
   fecha: string;
   hora: string;
+  hora_fin: string | null;
+  costo_estimado: number | null;
+  responsable_id: number | null;
 }
+
+export type TipoEquipaje = 'personal' | 'compartido';
+export type PrioridadEquipaje = 'baja' | 'media' | 'alta';
 
 // Formas de datos validados para crear o actualizar un ítem de equipaje.
 export interface DatosCrearEquipaje {
   nombre: string;
+  tipo: TipoEquipaje;
+  categoria: string;
+  prioridad: PrioridadEquipaje;
   asignado_a: number | null;
 }
 
 export interface DatosPatchEquipaje {
   listo: boolean;
+}
+
+export interface ResumenEquipaje {
+  total: number;
+  listos: number;
+  pendientes: number;
+  porcentaje: number;
 }
 
 export interface DatosNuevoPago { a_usuario_id: number; monto: number }

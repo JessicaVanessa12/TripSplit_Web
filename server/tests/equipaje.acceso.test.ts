@@ -39,18 +39,22 @@ beforeEach(async () => {
 });
 
 describe('Equipaje: acceso', () => {
-  test('sin sesión, las cuatro rutas devuelven 401', async () => {
+  test('sin sesión, las rutas de lista, resumen, creación, edición, estado y borrado devuelven 401', async () => {
     const item = await crearItem(tA);
     expect((await request(app).get(url())).status).toBe(401);
+    expect((await request(app).get(`${url()}/resumen`)).status).toBe(401);
     expect((await request(app).post(url()).send({ nombre: 'Mochila' })).status).toBe(401);
+    expect((await request(app).put(`${url()}/${item.id}`).send({ nombre: 'Mochila' })).status).toBe(401);
     expect((await request(app).patch(`${url()}/${item.id}`).send({ listo: true })).status).toBe(401);
     expect((await request(app).delete(`${url()}/${item.id}`)).status).toBe(401);
   });
 
-  test('quien no participa recibe 403 en las cuatro rutas y no cambia nada', async () => {
+  test('quien no participa recibe 403 en las rutas y no cambia nada', async () => {
     const item = await crearItem(tA);
     expect((await request(app).get(url()).set(auth(tC))).status).toBe(403);
+    expect((await request(app).get(`${url()}/resumen`).set(auth(tC))).status).toBe(403);
     expect((await request(app).post(url()).set(auth(tC)).send({ nombre: 'Intruso' })).status).toBe(403);
+    expect((await request(app).put(`${url()}/${item.id}`).set(auth(tC)).send({ nombre: 'Intruso' })).status).toBe(403);
     expect((await request(app).patch(`${url()}/${item.id}`).set(auth(tC)).send({ listo: true })).status).toBe(403);
     expect((await request(app).delete(`${url()}/${item.id}`).set(auth(tC))).status).toBe(403);
 
@@ -59,20 +63,24 @@ describe('Equipaje: acceso', () => {
     expect(lista.body[0].listo).toBe(false);
   });
 
-  test('un viaje inexistente devuelve 404 en las cuatro rutas', async () => {
+  test('un viaje inexistente devuelve 404 en las rutas', async () => {
     expect((await request(app).get(url(99999)).set(auth(tA))).status).toBe(404);
+    expect((await request(app).get(`${url(99999)}/resumen`).set(auth(tA))).status).toBe(404);
     expect((await request(app).post(url(99999)).set(auth(tA)).send({ nombre: 'Mochila' })).status).toBe(404);
+    expect((await request(app).put(`${url(99999)}/1`).set(auth(tA)).send({ nombre: 'Mochila' })).status).toBe(404);
     expect((await request(app).patch(`${url(99999)}/1`).set(auth(tA)).send({ listo: true })).status).toBe(404);
     expect((await request(app).delete(`${url(99999)}/1`).set(auth(tA))).status).toBe(404);
   });
 
   test('un id de ítem mal escrito devuelve 400', async () => {
+    expect((await request(app).put(`${url()}/abc`).set(auth(tA)).send({ nombre: 'Mochila' })).status).toBe(400);
     expect((await request(app).patch(`${url()}/abc`).set(auth(tA)).send({ listo: true })).status).toBe(400);
     expect((await request(app).delete(`${url()}/0`).set(auth(tA))).status).toBe(400);
     expect((await request(app).delete(`${url()}/1;DROP`).set(auth(tA))).status).toBe(400);
   });
 
   test('un ítem que no existe devuelve 404 al marcar y al borrar', async () => {
+    expect((await request(app).put(`${url()}/99999`).set(auth(tA)).send({ nombre: 'Mochila' })).status).toBe(404);
     expect((await request(app).patch(`${url()}/99999`).set(auth(tA)).send({ listo: true })).status).toBe(404);
     expect((await request(app).delete(`${url()}/99999`).set(auth(tA))).status).toBe(404);
   });
@@ -81,6 +89,7 @@ describe('Equipaje: acceso', () => {
     const otroViaje = (await request(app).post('/api/viajes').set(auth(tA)).send(viaje)).body.id;
     const ajeno = await crearItem(tA, { nombre: 'Solo del otro viaje' }, otroViaje);
 
+    expect((await request(app).put(`${url()}/${ajeno.id}`).set(auth(tA)).send({ nombre: 'Intento editar' })).status).toBe(404);
     expect((await request(app).patch(`${url()}/${ajeno.id}`).set(auth(tA)).send({ listo: true })).status).toBe(404);
     expect((await request(app).delete(`${url()}/${ajeno.id}`).set(auth(tA))).status).toBe(404);
 

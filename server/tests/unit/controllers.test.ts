@@ -77,7 +77,9 @@ const casos: [string, Manejador, unknown, number | null, unknown[], boolean][] =
   ['actividades.editar', actividadesController.editar, actividadService.editar, null, ['7', '3', { dato: 'validado' }], true],
   ['actividades.eliminar', actividadesController.eliminar, actividadService.eliminar, 204, ['7', '3'], false],
   ['equipajes.listar', equipajesController.listar, equipajeService.listar, null, ['7'], true],
+  ['equipajes.resumen', equipajesController.resumen, equipajeService.obtenerResumen, null, ['7'], true],
   ['equipajes.crear', equipajesController.crear, equipajeService.crear, 201, ['7', { dato: 'validado' }, 2], true],
+  ['equipajes.actualizar', equipajesController.actualizar, equipajeService.actualizar, null, ['7', '4', { dato: 'validado' }], true],
   ['equipajes.eliminar', equipajesController.eliminar, equipajeService.eliminar, 204, ['7', '4'], false],
 ];
 

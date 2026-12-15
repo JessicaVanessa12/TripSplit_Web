@@ -1,4 +1,5 @@
 import { idValido, textoValido } from '../dataSources/guardas';
+import type { PrioridadEquipaje, TipoEquipaje } from '../types/datos';
 
 export interface UsuarioAsignado {
   id: number;
@@ -11,6 +12,9 @@ export default class ItemEquipaje {
   id: number;
   nombre: string;
   listo: boolean;
+  tipo: TipoEquipaje;
+  categoria: string;
+  prioridad: PrioridadEquipaje;
   asignado_a: UsuarioAsignado | null;
   creado_por: number;
 
@@ -18,12 +22,18 @@ export default class ItemEquipaje {
     id: number;
     nombre: string;
     listo: boolean;
+    tipo: TipoEquipaje;
+    categoria: string;
+    prioridad: PrioridadEquipaje;
     asignado_a: UsuarioAsignado | null;
     creado_por: number;
   }) {
     this.id = fila.id;
     this.nombre = fila.nombre;
     this.listo = fila.listo;
+    this.tipo = fila.tipo;
+    this.categoria = fila.categoria;
+    this.prioridad = fila.prioridad;
     this.asignado_a = fila.asignado_a;
     this.creado_por = fila.creado_por;
   }
@@ -32,6 +42,7 @@ export default class ItemEquipaje {
     const listoValido = fila.listo === true || fila.listo === false
       || fila.listo === 1 || fila.listo === 0
       || fila.listo === '1' || fila.listo === '0';
+    const tipo = fila.tipo === 'general' ? 'compartido' : fila.tipo;
     const asignadoNulo = fila.asignado_id === null || fila.asignado_id === undefined;
     let asignado: UsuarioAsignado | null = null;
     if (!asignadoNulo) {
@@ -46,6 +57,9 @@ export default class ItemEquipaje {
       || !idValido(fila.creado_por)
       || !textoValido(fila.nombre, 120)
       || !listoValido
+      || (tipo !== 'personal' && tipo !== 'compartido')
+      || !textoValido(fila.categoria, 40)
+      || (fila.prioridad !== 'baja' && fila.prioridad !== 'media' && fila.prioridad !== 'alta')
       || (asignadoNulo && fila.asignado_nombre !== null && fila.asignado_nombre !== undefined)
     ) {
       throw new Error('Fila de equipaje inválida.');
@@ -55,6 +69,9 @@ export default class ItemEquipaje {
       id: Number(fila.id),
       nombre: fila.nombre.trim(),
       listo: fila.listo === true || fila.listo === 1 || fila.listo === '1',
+      tipo,
+      categoria: fila.categoria.trim(),
+      prioridad: fila.prioridad,
       asignado_a: asignado,
       creado_por: Number(fila.creado_por),
     });
