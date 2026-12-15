@@ -54,8 +54,8 @@ Los casos describen el comportamiento implementado en el código local revisado 
 - **Flujo principal:** registra descripción, monto, categoría, fecha, quién pagó y quiénes comparten el gasto; después consulta saldos y transferencias sugeridas.
 - **Alternativas:** el servidor rechaza importes o categorías inválidos y personas ajenas al viaje; solo quien pagó o el organizador puede eliminar el gasto.
 - **Resultado:** el gasto se reparte en centavos y los saldos reflejan la deuda del grupo.
-- **Presupuesto:** al registrar el gasto, la respuesta incluye el resumen actualizado y un aviso si se excede el presupuesto. La prueba E2E de este flujo sigue pendiente.
-- **Pendiente de definición:** la cuota por persona y un estado de alerta anterior al exceso no están definidos/implementados en el resumen actual.
+- **Presupuesto:** al registrar el gasto, la respuesta incluye el resumen actualizado y un aviso desde el 80% de uso o si se excede el presupuesto. El flujo E2E comprueba el registro y el aviso.
+- **Cuotas:** el resumen incluye presupuesto y gasto promedio por participante; si el viaje no tiene participantes, estos importes son `null`.
 - **Historias:** HU-10, HU-11.
 
 ## CU-07. Registrar un pago de liquidación
@@ -82,9 +82,8 @@ Los casos describen el comportamiento implementado en el código local revisado 
 - **Actor:** participante.
 - **Precondición:** inició sesión y pertenece al viaje.
 - **Flujo principal:** consulta el presupuesto total, gasto acumulado, restante, porcentaje y distribución por categoría.
-- **Resultado:** la página independiente muestra total, gastado, restante, porcentaje, categorías y aviso cuando el gasto excede el presupuesto.
+- **Resultado:** la página independiente muestra total, gastado, restante, porcentaje, categorías, cuota y gasto promedio por participante. Presenta aviso desde el 80% de uso y un estado excedido cuando el gasto supera el presupuesto.
 - **Historia:** HU-14.
-- **Pendientes:** definir e implementar cuota por persona y el estado/umbral de alerta previo al exceso si se mantienen en el criterio final. Completar la prueba E2E de registro de gastos y actualización del presupuesto.
 
 ## Controles comunes
 

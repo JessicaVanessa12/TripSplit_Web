@@ -30,9 +30,9 @@ El estado descrito corresponde al código que está actualmente en `develop`. �
 | RF-11 | Consultar saldos individuales y transferencias sugeridas. | HU-11 |
 | RF-12 | Registrar un pago de liquidación válido entre participantes. | HU-12 |
 | RF-13 | Crear, asignar, marcar como listo y eliminar artículos de equipaje. | HU-13 |
-| RF-14 | Consultar el presupuesto del viaje, lo gastado, lo restante y el desglose por categoría. | HU-14 |
+| RF-14 | Consultar presupuesto, gasto, restante, desglose por categoría, cuota y gasto promedio por participante, y estado de uso. | HU-14 |
 
-Las ampliaciones finales de actividades, equipaje, presupuesto e invitaciones se encuentran detalladas como pendientes en `../user-stories/user-stories.md` y `../sprint-plan/sprint-plan.md`.
+El estado de las ampliaciones de actividades, equipaje y presupuesto se registra en `../user-stories/user-stories.md` y `../sprint-plan/sprint-plan.md`; las decisiones aún abiertas se mantienen señaladas allí.
 
 ## Requisitos no funcionales
 

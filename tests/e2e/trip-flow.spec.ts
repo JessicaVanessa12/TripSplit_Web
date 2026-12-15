@@ -90,4 +90,18 @@ test('una persona crea un viaje y usa las pantallas independientes de actividade
   await page.locator('#btn-save-luggage').click();
   await expect(sharedList).toContainText('Botiquín compartido');
   await expect(sharedList).toContainText('Prioridad alta');
+
+  await page.getByRole('link', { name: 'Resumen', exact: true }).click();
+  await page.locator('#exp-descripcion').fill('Comida de prueba');
+  await page.locator('#exp-monto').fill('2000');
+  await page.locator('#exp-categoria').selectOption('comida');
+  await page.locator('#exp-fecha').fill('2027-01-06');
+  await page.locator('#exp-pagador').selectOption({ label: 'Usuario de prueba' });
+  await page.locator('#expense-form [type="submit"]').click();
+  await expect(page.locator('#expenses-msg')).toContainText('alcanzó el 80%');
+
+  await page.getByRole('link', { name: 'Presupuesto', exact: true }).click();
+  await expect(page.locator('#budget-per-person')).toHaveText('$2,500.00');
+  await expect(page.locator('#budget-spent-per-person')).toHaveText('$2,000.00');
+  await expect(page.locator('#budget-alert')).toContainText('utilizado el 80%');
 });

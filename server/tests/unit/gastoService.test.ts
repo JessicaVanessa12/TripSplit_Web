@@ -83,6 +83,10 @@ describe('gastoService.crear', () => {
       restante: -20,
       porcentaje: 125,
       excedido: true,
+      cantidad_participantes: 3,
+      cuota_por_persona: 26.67,
+      gastado_por_persona: 33.33,
+      estado: 'excedido',
       por_categoria: [{ categoria: 'comida', total: 100 }],
     });
 
@@ -90,6 +94,29 @@ describe('gastoService.crear', () => {
       gasto: { id: 7 },
       presupuesto: { excedido: true, restante: -20 },
       alerta_presupuesto: 'El gasto registrado supera el presupuesto total del viaje.',
+    });
+  });
+
+  test('incluye una alerta al alcanzar el 80% sin exceder el presupuesto', async () => {
+    miembros(1, 2, 3);
+    gastos.crear.mockResolvedValue(7);
+    gastos.buscarPorId.mockResolvedValue(unGasto());
+    jest.mocked(presupuestoService.obtener).mockResolvedValue({
+      total: 100,
+      gastado: 80,
+      restante: 20,
+      porcentaje: 80,
+      excedido: false,
+      cantidad_participantes: 3,
+      cuota_por_persona: 33.33,
+      gastado_por_persona: 26.67,
+      estado: 'alerta',
+      por_categoria: [{ categoria: 'comida', total: 80 }],
+    });
+
+    await expect(gastoService.crearConResumenPresupuesto('4', datos)).resolves.toMatchObject({
+      presupuesto: { estado: 'alerta', excedido: false, porcentaje: 80 },
+      alerta_presupuesto: 'El gasto registrado alcanzó el 80% del presupuesto total del viaje.',
     });
   });
 
@@ -103,6 +130,10 @@ describe('gastoService.crear', () => {
       restante: 100,
       porcentaje: 50,
       excedido: false,
+      cantidad_participantes: 3,
+      cuota_por_persona: 66.67,
+      gastado_por_persona: 33.33,
+      estado: 'normal',
       por_categoria: [{ categoria: 'comida', total: 100 }],
     });
 

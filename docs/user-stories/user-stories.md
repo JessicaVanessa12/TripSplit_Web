@@ -13,11 +13,11 @@ Este registro refleja la funcionalidad local integrada revisada para la entrega 
 | HU-07 | Como participante, quiero agregar actividades con fecha y hora para planear el itinerario. | Danna | API detallada D2 y formulario de la página independiente D3 implementados. |
 | HU-08 | Como participante, quiero consultar las actividades ordenadas por fecha y hora para seguir el itinerario. | Danna | API ordenada y pantalla independiente con pestañas por día implementadas. |
 | HU-09 | Como participante, quiero editar o eliminar actividades del viaje para corregir el itinerario. | Danna | API y pantalla independiente implementadas; las pruebas de servidor cubren CRUD y validaciones. |
-| HU-10 | Como participante, quiero registrar un gasto y repartirlo entre quienes participaron para llevar cuentas claras. | Jessica | API, reparto, actualización del presupuesto y aviso al excederlo implementados; falta el flujo E2E de gastos y acordar si hay una alerta previa al exceso. |
+| HU-10 | Como participante, quiero registrar un gasto y repartirlo entre quienes participaron para llevar cuentas claras. | Jessica | API, reparto, actualización del presupuesto y avisos desde el 80% implementados; el flujo E2E comprueba el registro y la alerta. |
 | HU-11 | Como participante, quiero consultar saldos y transferencias sugeridas para saber quién debe a quién. | Jessica | API y página independiente implementadas; falta verificar el flujo financiero completo desde E2E y cualquier contexto de presupuesto exigido por el diseño final. |
 | HU-12 | Como participante, quiero registrar un pago de liquidación para actualizar la deuda del grupo. | Jessica | API y formulario en la página de balances implementados; falta cobertura E2E del pago. |
 | HU-13 | Como participante, quiero organizar el equipaje del viaje y marcar artículos listos para coordinar al grupo. | Danna | API detallada D4 y página independiente D5 implementadas, incluyendo edición, filtros, progreso y asignación automática de artículos personales. |
-| HU-14 | Como participante, quiero consultar el gasto y presupuesto restante para controlar el costo del viaje. | Jessica, según el reparto final de pantallas de dinero | API y pantalla de resumen por categoría implementadas; faltan la cuota por persona y los estados/umbral de alerta si se mantienen como criterios de aceptación. |
+| HU-14 | Como participante, quiero consultar el gasto y presupuesto restante para controlar el costo del viaje. | Jessica, según el reparto final de pantallas de dinero | API y pantalla implementadas con cuota y gasto promedio por participante, y estados normal/alerta/excedido (alerta desde el 80%). |
 
 ## Criterios de aceptación
 
@@ -80,7 +80,7 @@ Este registro refleja la funcionalidad local integrada revisada para la entrega 
 
 - Un participante registra un gasto con monto, categoría y fecha válidos, pagador y participantes del viaje.
 - El reparto se calcula en centavos y la suma de las partes equivale al monto.
-- El registro de gasto devuelve el resumen actualizado y un aviso cuando se excede el presupuesto, sin bloquear el registro. Falta completar este flujo en E2E.
+- El registro de gasto devuelve el resumen actualizado y un aviso desde el 80% de uso o al exceder el presupuesto, sin bloquear el registro. El flujo E2E verifica el registro y la alerta.
 
 ### HU-11 — Consultar saldos
 
@@ -104,7 +104,7 @@ Este registro refleja la funcionalidad local integrada revisada para la entrega 
 
 - Un participante consulta total, gastado, restante, porcentaje y totales por categoría.
 - Los importes conservan precisión de dos decimales.
-- La pantalla muestra el resumen y advierte cuando el presupuesto ya está excedido. La cuota por persona y el nivel/umbral de alerta previo al exceso aún no están implementados; definirlos antes de cerrar este criterio.
+- La pantalla muestra el resumen, cuota por persona y gasto promedio por participante. El estado pasa a alerta desde el 80% y a excedido cuando el gasto supera el presupuesto; con cero participantes, las cuotas se muestran como no disponibles.
 
 ## Seguimiento de issues
 

@@ -180,6 +180,10 @@ El resumen cuenta los artículos listos y pendientes. `porcentaje` es el porcent
   "restante": 789.50,
   "porcentaje": 75.3,
   "excedido": false,
+  "cantidad_participantes": 2,
+  "cuota_por_persona": 1600.00,
+  "gastado_por_persona": 1205.25,
+  "estado": "normal",
   "por_categoria": [
     { "categoria": "hospedaje", "total": 950.00 },
     { "categoria": "transporte", "total": 820.00 },
@@ -189,5 +193,6 @@ El resumen cuenta los artículos listos y pendientes. `porcentaje` es el porcent
 }
 ```
 
-`excedido` es verdadero cuando `gastado` supera a `total`. En ese caso `restante` es negativo y la pantalla muestra una alerta visual. `porcentaje` va redondeado a un decimal.
-Al registrar un gasto, la respuesta incluye ese mismo resumen actualizado. Si queda excedido, `alerta_presupuesto` contiene un aviso; el gasto no se rechaza por exceder el presupuesto.
+`porcentaje` va redondeado a un decimal. `cuota_por_persona` es el presupuesto total dividido entre participantes y `gastado_por_persona` es el gasto promedio por participante, ambos redondeados a centavos. Si no hay participantes, ambos valores son `null`; con una persona, los valores corresponden al total. `estado` es `normal` por debajo del 80%, `alerta` desde el 80% y `excedido` cuando `gastado` supera a `total`. Si el presupuesto total es cero, no hay gastos equivale a `normal` y cualquier gasto equivale a `excedido`.
+
+Al registrar un gasto, la respuesta incluye ese mismo resumen actualizado. `alerta_presupuesto` contiene un aviso a partir del 80% o si se excede el presupuesto; el gasto no se rechaza por excederlo.
