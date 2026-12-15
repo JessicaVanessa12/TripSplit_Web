@@ -36,7 +36,7 @@ Los casos describen el comportamiento implementado en el código local revisado 
 - **Flujo implementado:** el usuario envía el código; se crea una solicitud pendiente; el organizador consulta las solicitudes y acepta o rechaza una. El organizador también puede rotar el código de invitación.
 - **Alternativas:** código inválido o inexistente, solicitud duplicada, falta de sesión o usuario no organizador al revisar solicitudes.
 - **Resultado actual:** solo una solicitud aceptada convierte al solicitante en participante.
-- **Pendiente de decisión:** conciliar este flujo con la propuesta J4 alternativa, que cambia `{ codigo_invitacion }` por `{ codigo }` y propone incorporación inmediata. No cambiar el contrato hasta que el equipo confirme cuál comportamiento se requiere.
+- **Contrato:** `POST /api/viajes/unirse` recibe `{ codigo_invitacion }`; la persona no aparece en el viaje hasta que el organizador acepte la solicitud. Agregar por correo desde la administración del viaje es un flujo separado e inmediato.
 
 ## CU-05. Administrar actividades del itinerario
 

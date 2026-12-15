@@ -21,7 +21,7 @@ El estado descrito corresponde al código que está actualmente en `develop`. �
 | RF-02 | Iniciar sesión y recibir una sesión autenticada. | HU-02 |
 | RF-03 | Crear un viaje con nombre, destino, fechas y presupuesto. | HU-03 |
 | RF-04 | Consultar la lista de viajes propios y el detalle de un viaje al que se pertenece. | HU-04 |
-| RF-05 | Permitir que el organizador agregue o retire participantes. | HU-05 |
+| RF-05 | Permitir que el organizador agregue o retire participantes y aprobar solicitudes de acceso enviadas con código de invitación. | HU-05 |
 | RF-06 | Permitir que el organizador edite o elimine su viaje. | HU-06 |
 | RF-07 | Crear una actividad del itinerario con título, fecha, hora y datos descriptivos opcionales. | HU-07 |
 | RF-08 | Consultar las actividades de un viaje, ordenadas por fecha y hora. | HU-08 |
@@ -53,8 +53,8 @@ El estado de las ampliaciones de actividades, equipaje y presupuesto se registra
 - Los importes se distribuyen en centavos para evitar diferencias por redondeo.
 - Un pago de liquidación no puede ser a uno mismo ni superar la deuda vigente.
 - Solo el organizador puede administrar el viaje y a sus participantes.
+- Un código de invitación enviado como `codigo_invitacion` crea una solicitud pendiente; la persona solo se agrega al viaje cuando el organizador la aprueba. Agregar por correo desde la administración del viaje sigue siendo inmediato.
 
 ## Decisiones pendientes
 
-- **Invitación con código:** en el código actual `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente; el organizador la acepta o rechaza. La propuesta J4 describe recibir `{ codigo }` y agregar al usuario directamente, con otra respuesta. Jessica debe confirmar cuál contrato se implementará antes de actualizar la documentación de API o construir esa pantalla. Este documento conserva el comportamiento actual y no da por aprobado el cambio.
 - **Historias y tablero:** los estados de este documento se comprobaron contra el código de `develop`; no representan el estado en vivo de GitHub Projects. Los enlaces a issues deben confirmarse en el tablero por las autoras, sin inventar números.

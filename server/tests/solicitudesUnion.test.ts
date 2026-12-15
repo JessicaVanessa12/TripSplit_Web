@@ -42,6 +42,9 @@ describe('Solicitudes para unirse con código de invitación', () => {
       .set(auth(tokenInvitada)).send({ codigo_invitacion: 'no-valido' });
     expect(r.status).toBe(400);
     expect(r.body.error).toBe('Revisa los datos que escribiste.');
+    const campoAlternativo = await request(app).post('/api/viajes/unirse')
+      .set(auth(tokenInvitada)).send({ codigo });
+    expect(campoAlternativo.status).toBe(400);
   });
 
   test('la persona pide acceso y el anfitrión puede aprobarla', async () => {
@@ -49,6 +52,8 @@ describe('Solicitudes para unirse con código de invitación', () => {
       .set(auth(tokenInvitada)).send({ codigo_invitacion: codigo.toLowerCase() });
     expect(enviada.status).toBe(201);
     expect(enviada.body).toMatchObject({ viaje_id: viajeId, estado: 'pendiente' });
+    expect((await request(app).get('/api/viajes').set(auth(tokenInvitada))).body).toEqual([]);
+    expect((await request(app).get(`/api/viajes/${viajeId}`).set(auth(tokenInvitada))).status).toBe(403);
 
     const lista = await request(app).get(url()).set(auth(tokenAnfitrion));
     expect(lista.status).toBe(200);

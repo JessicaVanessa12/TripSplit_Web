@@ -26,9 +26,9 @@ El plan está organizado por dependencias y bloques de trabajo, no por fechas. L
 | D2: API detallada de actividades y pruebas | Danna | J0; alinear tipos y validaciones compartidos | Implementado; incluye categoría, hora de fin, costo estimado, responsable y validaciones. |
 | D4: API detallada de equipaje y pruebas | Danna | J0 | Implementado; incluye tipo, categoría, prioridad, edición, resumen y asignación automática de artículos personales. |
 | J3 API: presupuesto y aviso al registrar gastos | Jessica | J1 para la experiencia completa | Implementado: incluye cuota y gasto promedio por participante, estado normal/alerta/excedido y aviso desde el 80%. Si no hay participantes, las cuotas son `null`. |
-| J4 API: código de viaje | Jessica | J1 | Parcial: rotación de código y solicitudes con aprobación están implementadas. Falta acordar si el contrato final conserva la aprobación o incorpora al usuario inmediatamente. |
+| J4 API: código de viaje | Jessica | J1 | Implementado con el contrato acordado: `{ codigo_invitacion }` crea una solicitud pendiente que el organizador acepta o rechaza; el organizador también puede rotar el código. |
 
-**Criterio de salida:** las APIs de actividades y equipaje tienen validación, autorización y pruebas de éxito y error. Aún falta cerrar los criterios de presupuesto e invitaciones y reflejarlos en sus contratos.
+**Criterio de salida:** las APIs de actividades y equipaje tienen validación, autorización y pruebas de éxito y error. El contrato de invitación usa aprobación del organizador y está reflejado en la API, la interfaz y las pruebas.
 
 ## Sprint 3 — Pantallas finales
 
@@ -39,7 +39,7 @@ El plan está organizado por dependencias y bloques de trabajo, no por fechas. L
 | D3: `actividades.html` y `activities-page.js` | Danna | J1 y D2 | Implementado; página independiente conectada a la API detallada, con actividades agrupadas por día y operaciones de edición/eliminación. |
 | D5: `equipaje.html` y `equipaje-page.js` | Danna | J1 y D4 | Implementado; página independiente con progreso, filtros y listas compartidas/personales conectadas a la API. |
 | J3 UI: balances, pagos y presupuesto | Jessica | J1 y API de presupuesto | Implementado: la página de presupuesto muestra cuota, gasto por persona y aviso según el estado del presupuesto. |
-| J4 UI: unirse con código y administrar el código | Jessica | J1 y API de invitaciones acordada | Parcial: solicitar/gestionar solicitudes y rotar el código están implementados. La interfaz debe ajustarse si se aprueba el contrato de unión inmediata. |
+| J4 UI: unirse con código y administrar el código | Jessica | J1 y API de invitaciones | Implementado: la interfaz envía `codigo_invitacion`, informa que la solicitud queda pendiente y permite al organizador aceptar/rechazar solicitudes y rotar el código. |
 
 **Criterio de salida:** las páginas independientes funcionan con `?id=`, muestran mensajes seguros y tienen estilos adaptables. Falta la comprobación responsive automatizada y la comparación visual contra el diseño Stitch, que debe hacerse con el PDF disponible.
 
@@ -62,5 +62,5 @@ El plan está organizado por dependencias y bloques de trabajo, no por fechas. L
 - D2 y D4, que dependían de J0, están implementados; Danna no modifica `schema.sql`.
 - D3 y D5, que dependían de J1 y sus APIs, están implementados.
 - D6 debe usar una base aislada; no conectar Playwright a una base con datos reales.
-- El contrato actual de `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente. La propuesta alternativa usa `{ codigo }` y propone unión inmediata. El equipo debe confirmar cuál es el requisito final antes de cambiar API, pantallas o pruebas.
+- `POST /api/viajes/unirse` solo acepta `{ codigo_invitacion }` y crea una solicitud pendiente; no debe confundirse con agregar por correo, que es inmediato.
 - Confirmar el umbral de cobertura; los números y estados de issues deben cotejarse en GitHub Projects por las autoras.

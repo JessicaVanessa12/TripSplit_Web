@@ -65,7 +65,7 @@ La confirmación antes de eliminar se pide en la pantalla (cliente), no en el se
 
 `rol` es `organizador` o `participante`.
 El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se aceptan minúsculas o mayúsculas. Al rechazar una solicitud se elimina y la persona puede volver a solicitar acceso más tarde. Agregar por correo sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
-La unión con código conserva la aprobación del organizador: `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente. Al rotar el código, el anterior deja de aceptar nuevas solicitudes; las solicitudes ya creadas se conservan.
+La unión con código conserva la aprobación del organizador: `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente; no agrega inmediatamente a la persona al viaje. El campo `{ codigo }` no es un alias válido. Al rotar el código, el anterior deja de aceptar nuevas solicitudes; las solicitudes ya creadas se conservan. Agregar por correo desde la administración del viaje es un flujo distinto e inmediato.
 
 ## Actividades, gastos, saldos, pagos, equipaje y presupuesto
 

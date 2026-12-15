@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('el viaje conecta actividades, equipaje, gastos, balances y presupuesto', async ({ page, request }) => {
+test('el viaje conecta invitaciones, actividades, equipaje, gastos, balances y presupuesto', async ({ page, request, browser }) => {
   const correo = `e2e-${Date.now()}@example.com`;
 
   await page.goto('/index.html');
@@ -105,8 +105,31 @@ test('el viaje conecta actividades, equipaje, gastos, balances y presupuesto', a
     },
   });
   expect(registroAcompanante.status()).toBe(201);
-  await page.locator('#add-form [name="correo"]').fill(correoAcompanante);
-  await page.locator('#add-form [type="submit"]').click();
+
+  const codigoInvitacion = await page.locator('#t-code').innerText();
+  expect(codigoInvitacion).toMatch(/^[A-F0-9]{8}$/);
+  const contextoAcompanante = await browser.newContext();
+  const paginaAcompanante = await contextoAcompanante.newPage();
+  await paginaAcompanante.goto(new URL('/index.html', page.url()).toString());
+  await paginaAcompanante.locator('input[name="correo"]').fill(correoAcompanante);
+  await paginaAcompanante.locator('input[name="contrasena"]').fill('Prueba1234');
+  await paginaAcompanante.locator('#btn-submit').click();
+  await expect(paginaAcompanante).toHaveURL(/trips\.html$/);
+  await paginaAcompanante.locator('#join-trip-code').fill(codigoInvitacion.toLowerCase());
+  await paginaAcompanante.locator('#join-trip-form [type="submit"]').click();
+  await expect(paginaAcompanante.locator('#join-trip-msg')).toContainText('Solicitud pendiente');
+  await paginaAcompanante.reload();
+  await expect(paginaAcompanante.locator('.trip-card')).toHaveCount(0);
+  await expect(paginaAcompanante.locator('#empty')).toBeVisible();
+
+  await page.reload();
+  const solicitudes = page.locator('#join-requests');
+  await expect(solicitudes).toContainText('Acompañante E2E');
+  await solicitudes.getByRole('button', { name: 'Aceptar' }).click();
+  await expect(page.locator('#people')).toContainText('Acompañante E2E');
+  await paginaAcompanante.reload();
+  await expect(paginaAcompanante.locator('.trip-card')).toContainText('Viaje de Playwright');
+  await contextoAcompanante.close();
   await expect(page.locator('#people')).toContainText('Acompañante E2E');
   await expect(page.locator('#exp-participantes input[type="checkbox"]')).toHaveCount(2);
 

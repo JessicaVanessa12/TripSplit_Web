@@ -79,7 +79,7 @@ $('#join-trip-form').on('submit', async (e) => {
   try {
     await api('/viajes/unirse', 'POST', form(e.currentTarget));
     e.currentTarget.reset();
-    notify('join-trip-msg', 'Solicitud enviada. El anfitrión debe aceptarla para que el viaje aparezca en tu lista.', true);
+    notify('join-trip-msg', 'Solicitud pendiente enviada. El organizador debe aprobarla antes de que el viaje aparezca en tu lista.', true);
   } catch (err) {
     notify('join-trip-msg', err.message);
   } finally {

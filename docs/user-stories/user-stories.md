@@ -8,7 +8,7 @@ Este registro refleja la funcionalidad local integrada revisada para la entrega 
 | HU-02 | Como usuario registrado, quiero iniciar sesión para consultar mis viajes. | Jessica | Implementada; mantener la revisión de seguridad en el cierre de entrega. |
 | HU-03 | Como usuario autenticado, quiero crear un viaje con destino, fechas y presupuesto para organizarlo con mi grupo. | Danna | Implementada en el alcance actual. |
 | HU-04 | Como participante, quiero ver mis viajes y abrir el detalle de uno para consultar su información. | Danna | Implementada en el alcance actual. |
-| HU-05 | Como organizador, quiero agregar o retirar participantes para controlar quién pertenece al viaje. | Jessica | Implementada en el alcance actual; el flujo de invitación por código requiere aclarar el contrato final. |
+| HU-05 | Como organizador, quiero agregar o retirar participantes y resolver solicitudes de invitación para controlar quién pertenece al viaje. | Jessica | Implementada: las solicitudes con código quedan pendientes hasta que el organizador las acepta o rechaza; agregar por correo es inmediato. |
 | HU-06 | Como organizador, quiero editar o eliminar un viaje para mantenerlo actualizado. | Jessica | Implementada en el alcance actual. |
 | HU-07 | Como participante, quiero agregar actividades con fecha y hora para planear el itinerario. | Danna | API detallada D2 y formulario de la página independiente D3 implementados. |
 | HU-08 | Como participante, quiero consultar las actividades ordenadas por fecha y hora para seguir el itinerario. | Danna | API ordenada y pantalla independiente con pestañas por día implementadas. |
@@ -50,7 +50,10 @@ Este registro refleja la funcionalidad local integrada revisada para la entrega 
 - El organizador puede agregar y retirar participantes.
 - Un usuario que no es organizador recibe 403.
 - No se permite agregar dos veces a la misma persona.
-- **Pendiente de decisión:** hoy `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud que debe aceptar el organizador; la interfaz también permite al organizador revisar solicitudes y rotar el código. La propuesta alternativa J4 usa `{ codigo }` y describe unión inmediata. El equipo debe confirmar el contrato antes de cambiar la implementación o dar J4 por cerrado.
+- `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente; no agrega a la persona hasta que el organizador la acepte.
+- El organizador puede aceptar o rechazar solicitudes y rotar el código. El código anterior deja de aceptar nuevas solicitudes al rotarse; las solicitudes pendientes existentes se conservan.
+- Agregar a una persona por correo desde la administración del viaje sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
+- `{ codigo }` no es el contrato de este endpoint; una solicitud debe usar `{ codigo_invitacion }`.
 
 ### HU-06 — Editar y eliminar viaje
 
