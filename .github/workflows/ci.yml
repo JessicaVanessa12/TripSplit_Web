@@ -50,6 +50,13 @@ jobs:
       - name: Initialize isolated test database
         run: mysql --host=127.0.0.1 --user=root --password=root tripsplit_test < server/database/schema.sql
       - run: npm test --prefix server
+      - name: Upload Jest coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jest-coverage-report
+          path: server/coverage/
+          if-no-files-found: warn
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       # Esta entrega no despliega: solo construye la imagen dentro del runner.

@@ -1,100 +1,116 @@
-# Entity-Relationship Model
-Entity-Relationship (ER) 
-**TripSplit** 
+# Modelo entidad-relación de TripSplit
 
----
-
-## Entity-Relationship Diagram (Mermaid)
+El diagrama corresponde a las tablas y columnas definidas en `server/database/schema.sql`.
 
 ```mermaid
 erDiagram
-    users {
+    usuarios {
         int id PK
-        string name
-        string email UK
-        string password_hash
-        timestamp created_at
+        varchar nombre
+        varchar correo UK
+        varchar contrasena_hash
+        timestamp creado_en
     }
 
-    trips {
+    viajes {
         int id PK
-        string name
-        string destination
-        date start_date
-        date end_date
-        decimal total_budget
-        int organizer_id FK
-        char invite_code UK
-        timestamp created_at
+        varchar nombre
+        varchar destino
+        date fecha_inicio
+        date fecha_fin
+        decimal presupuesto_total
+        int organizador_id FK
+        char codigo_invitacion UK
+        timestamp creado_en
     }
 
-    trip_participants {
+    participantes_viaje {
         int id PK
-        int trip_id FK
-        int user_id FK
-        enum role
-        timestamp joined_at
+        int viaje_id FK
+        int usuario_id FK
+        enum rol
+        timestamp unido_en
     }
 
-    activities {
+    solicitudes_union {
         int id PK
-        int trip_id FK
-        string title
-        string description
-        string location
-        date date
-        time time
-        int created_by FK
+        int viaje_id FK
+        int usuario_id FK
+        timestamp solicitada_en
     }
 
-    expenses {
+    actividades {
         int id PK
-        int trip_id FK
-        string description
-        decimal amount
-        enum category
-        date date
-        int paid_by FK
-        timestamp created_at
+        int viaje_id FK
+        varchar titulo
+        varchar descripcion
+        varchar lugar
+        varchar categoria
+        date fecha
+        time hora
+        time hora_fin
+        decimal costo_estimado
+        int responsable_id FK
+        int creado_por FK
     }
 
-    expense_participants {
+    gastos {
         int id PK
-        int expense_id FK
-        int user_id FK
-        decimal assigned_amount
+        int viaje_id FK
+        varchar descripcion
+        decimal monto
+        enum categoria
+        date fecha
+        int pagado_por FK
+        timestamp creado_en
     }
 
-    payments {
+    gasto_participantes {
         int id PK
-        int trip_id FK
-        int from_user_id FK
-        int to_user_id FK
-        decimal amount
-        date date
+        int gasto_id FK
+        int usuario_id FK
+        decimal monto_asignado
     }
 
-    luggage_items {
+    pagos {
         int id PK
-        int trip_id FK
-        string name
-        boolean is_checked
-        int assigned_to FK
-        int created_by FK
+        int viaje_id FK
+        int de_usuario_id FK
+        int a_usuario_id FK
+        decimal monto
+        date fecha
     }
 
-    users ||--o{ trips : "organizes"
-    users ||--o{ trip_participants : "participates in"
-    trips ||--o{ trip_participants : "has participants"
-    trips ||--o{ activities : "contains"
-    trips ||--o{ expenses : "has"
-    users ||--o{ expenses : "pays"
-    expenses ||--o{ expense_participants : "split among"
-    users ||--o{ expense_participants : "involved in"
-    trips ||--o{ payments : "records"
-    users ||--o{ payments : "sends"
-    users ||--o{ payments : "receives"
-    trips ||--o{ luggage_items : "requires"
-    users ||--o{ luggage_items : "assigned to"
+    items_equipaje {
+        int id PK
+        int viaje_id FK
+        varchar nombre
+        boolean listo
+        varchar tipo
+        varchar categoria
+        enum prioridad
+        int asignado_a FK
+        int creado_por FK
+    }
 
+    usuarios ||--o{ viajes : organiza
+    usuarios ||--o{ participantes_viaje : participa
+    viajes ||--o{ participantes_viaje : incluye
+    usuarios ||--o{ solicitudes_union : solicita
+    viajes ||--o{ solicitudes_union : recibe
+    viajes ||--o{ actividades : contiene
+    usuarios ||--o{ actividades : crea
+    usuarios o|--o{ actividades : responsable
+    viajes ||--o{ gastos : registra
+    usuarios ||--o{ gastos : paga
+    gastos ||--o{ gasto_participantes : reparte
+    usuarios ||--o{ gasto_participantes : participa
+    viajes ||--o{ pagos : registra
+    usuarios ||--o{ pagos : envia
+    usuarios ||--o{ pagos : recibe
+    viajes ||--o{ items_equipaje : contiene
+    usuarios o|--o{ items_equipaje : asignado
+    usuarios ||--o{ items_equipaje : crea
 ```
+
+`PK`, `FK` y `UK` indican claves primarias, foráneas y únicas. `responsable_id` y `asignado_a` son opcionales. La tabla `solicitudes_union` representa solicitudes pendientes; su estado no se almacena como una columna.

@@ -10,7 +10,7 @@
 | HU-05 | Agregar/retirar participantes | Jessica | POST/DELETE /api/viajes/:id/participantes | Hecha |
 
 ## Separación de responsabilidades
-routes -> middlewares (requireAuth, requireTripMember, requireOrganizer, validate) -> controllers -> models (SQL parametrizado).
+`routes -> middlewares -> controllers -> services -> dataSources -> MySQL`. Las rutas aplican autenticación, autorización y validación; los controladores gestionan HTTP, los servicios contienen la lógica de negocio y los data sources encapsulan SQL parametrizado. Los modelos representan los datos del dominio y las filas recuperadas.
 
 ## Seguridad demostrable
 bcrypt (hash), JWT, validación y saneamiento en servidor, SQL parametrizado, helmet, CORS restringido al origen configurado (el servidor falla al iniciar si falta o es inválido), rate limit en login/registro,
@@ -19,6 +19,3 @@ mensajes genéricos (401), 403 por pertenencia/rol, secretos en .env (fuera de G
 ## Pruebas (server/tests/api.test.ts)
 Cubren CP-S01 a CP-S05, CP-S07, CP-S08 y CP-S12 del plan de seguridad: flujos exitosos, entradas inválidas y restricciones de acceso.
 
-## Pendiente de Sprint 1 (a completar por el equipo)
-- Marcar issues y PRs en GitHub Projects con evidencia (capturas del tablero y commits en `feature/*`).
-- Mover las HU-01 a HU-05 a "Hecho" tras cada PR a `develop`.
