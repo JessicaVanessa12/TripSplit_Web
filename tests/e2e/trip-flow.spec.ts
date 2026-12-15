@@ -25,9 +25,20 @@ test('una persona crea un viaje y usa las pantallas independientes de actividade
   await expect(page.locator('#t-name')).toHaveText('Viaje de Playwright');
   await expect(page.locator('#activity-form')).toHaveCount(0);
   await expect(page.locator('#luggage-form')).toHaveCount(0);
+  const tripId = new URL(page.url()).searchParams.get('id');
+  expect(tripId).toMatch(/^\d+$/);
+  await expect(page.getByRole('link', { name: 'Actividades', exact: true }))
+    .toHaveAttribute('href', `actividades.html?id=${tripId}`);
+  await expect(page.getByRole('link', { name: 'Equipaje', exact: true }))
+    .toHaveAttribute('href', `equipaje.html?id=${tripId}`);
 
   await page.getByRole('link', { name: 'Actividades', exact: true }).click();
-  await expect(page).toHaveURL(/actividades\.html\?id=/);
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/actividades.html?id=${tripId}`);
+  await page.getByRole('link', { name: 'Ver resumen del viaje' }).click();
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/trip.html?id=${tripId}`);
+  await expect(page.locator('#t-name')).toHaveText('Viaje de Playwright');
+  await page.getByRole('link', { name: 'Actividades', exact: true }).click();
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/actividades.html?id=${tripId}`);
   await page.locator('#btn-new-activity').click();
   await page.locator('#act-titulo').fill('Paseo por el centro');
   await page.locator('#act-categoria').selectOption('turismo');
@@ -47,7 +58,7 @@ test('una persona crea un viaje y usa las pantallas independientes de actividade
   await expect(page.locator('.activity-item')).toContainText('Paseo editado');
 
   await page.getByRole('link', { name: 'Equipaje', exact: true }).click();
-  await expect(page).toHaveURL(/equipaje\.html\?id=/);
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/equipaje.html?id=${tripId}`);
   await page.locator('#btn-new-luggage').click();
   await page.locator('#luggage-name').fill('Pasaporte');
   await page.locator('#luggage-type').selectOption('personal');

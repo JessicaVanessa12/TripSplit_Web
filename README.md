@@ -59,6 +59,16 @@ Las pruebas Playwright crean una cuenta y un viaje en una base aislada; no las a
 3. Instalar Chromium: `npx playwright install chromium`.
 4. Ejecutar desde la raíz: `npm run test:e2e`.
 
+En PowerShell, configura las credenciales de tu base de pruebas antes de ejecutarlas (ajusta usuario y contraseña a tu instalación):
+
+```powershell
+$env:E2E_DB_HOST = '127.0.0.1'
+$env:E2E_DB_USER = 'tripsplit_user'
+$env:E2E_DB_PASSWORD = 'tu_contraseña'
+$env:E2E_DB_NAME = 'tripsplit_test'
+npm run test:e2e
+```
+
 El workflow de GitHub Actions prepara MySQL aislado, compila el servidor y ejecuta pruebas del servidor y E2E.
 
 ## Docker
