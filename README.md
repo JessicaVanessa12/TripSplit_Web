@@ -12,9 +12,9 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 ## Tecnologías y Herramientas
 
 * **Frontend:** HTML5, CSS3, JavaScript
-* **Backend:** Node.js
+* **Backend:** Node.js y TypeScript
 * **Base de Datos:** MySQL 
-* **Control de Versiones:** Git & GitHub
+* **Pruebas E2E:** Playwright
 
 
 ## Funcionalidades Principales
@@ -40,6 +40,9 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 
 El cliente (`client/`) tiene su propio `package.json`. Lo sirve el mismo servidor, así que no se ejecuta aparte.
 
+## Arquitectura
+El flujo es `cliente → rutas/middlewares → controladores → servicios → data sources → MySQL`. Las reglas y contratos se describen en [docs/architecture.md](docs/architecture.md) y [docs/api.md](docs/api.md). Las medidas y recomendaciones de seguridad están en [docs/security.md](docs/security.md).
+
 ## Pruebas de integración
 Las pruebas vacían las tablas de `tripsplit_test`, incluidas `solicitudes_union`, `participantes_viaje`, `viajes` y `usuarios`. Nunca ejecutes `npm test` contra una base de datos con información que quieras conservar.
 
@@ -48,8 +51,27 @@ Las pruebas vacían las tablas de `tripsplit_test`, incluidas `solicitudes_union
 3. Cambiar temporalmente `DB_NAME=tripsplit_test` en `server/.env`.
 4. Dentro de `server/`, ejecutar `npm test`.
 
+## Pruebas E2E
+Las pruebas Playwright crean una cuenta y un viaje en una base aislada; no las apuntes a una base con datos que quieras conservar.
+
+1. Instalar Playwright desde la raíz: `npm ci`.
+2. Crear `tripsplit_test`, importar `server/database/schema.sql` y definir `E2E_DB_HOST`, `E2E_DB_USER` y `E2E_DB_PASSWORD` si los valores locales no son `127.0.0.1`, `root` y contraseña vacía.
+3. Instalar Chromium: `npx playwright install chromium`.
+4. Ejecutar desde la raíz: `npm run test:e2e`.
+
+El workflow de GitHub Actions prepara MySQL aislado, compila el servidor y ejecuta pruebas del servidor y E2E.
+
+## Docker
+Después de copiar `server/.env.example` a `server/.env` y completar contraseñas fuertes, `JWT_SECRET` y `MYSQL_ROOT_PASSWORD`, inicia los servicios desde la raíz:
+
+```powershell
+docker compose --env-file server/.env up --build
+```
+
+La aplicación queda disponible en `http://localhost:3000`. MySQL no publica un puerto al host y conserva sus datos en el volumen `tripsplit-data`. Para un despliegue público también se requiere configurar HTTPS, secretos propios del entorno, respaldos y el origen final en `CORS_ORIGIN`; el workflow CI no publica ni despliega automáticamente.
+
 ## Estructura
-`client/` frontend (HTML, CSS y JS del navegador, con su `package.json`) · `server/` backend (su `package.json`, `.env`, `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/`) · `docs/`
+`client/` frontend (HTML, CSS y JS del navegador, con su `package.json`) · `server/` backend (su `package.json`, `.env`, `src/{routes,middlewares,controllers,models,config}`, `tests/` y `database/`) · `tests/e2e/` pruebas Playwright · `docs/`
 El servidor está escrito en TypeScript con módulos (`import`/`export`): `server/src` es el código, `server/tests` las pruebas, y `server/dist` el JavaScript compilado (no se sube al repositorio).
 
 ## Por qué TypeScript

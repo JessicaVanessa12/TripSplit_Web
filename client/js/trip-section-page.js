@@ -10,9 +10,9 @@ const CONFIGURACION = {
   },
   balances: {
     titulo: 'Balances y transferencias',
-    descripcion: 'Revisa los saldos y las transferencias sugeridas entre participantes.',
+    descripcion: 'Consulta los saldos del grupo y registra pagos para liquidar lo que debes.',
     ancla: 'balances-heading',
-    textoEnlace: 'Abrir balances en el resumen del viaje',
+    textoEnlace: 'Abrir balances del viaje',
   },
   luggage: {
     titulo: 'Lista de equipaje',
@@ -22,9 +22,9 @@ const CONFIGURACION = {
   },
   budget: {
     titulo: 'Presupuesto del viaje',
-    descripcion: 'Consulta el presupuesto y los gastos compartidos del viaje.',
+    descripcion: 'Revisa cuánto se ha gastado y cuánto queda disponible.',
     ancla: 'expenses-heading',
-    textoEnlace: 'Abrir gastos en el resumen del viaje',
+    textoEnlace: 'Abrir presupuesto del viaje',
   },
 };
 

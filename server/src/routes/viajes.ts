@@ -32,5 +32,6 @@ router.delete('/:id/participantes/:usuarioId', validateIds, requireTripMember, r
 router.get('/:id/solicitudes-union', validateIds, requireTripMember, requireOrganizer, c.listarSolicitudesUnion);
 router.post('/:id/solicitudes-union/:solicitudId/aceptar', validateIds, requireTripMember, requireOrganizer, c.aceptarSolicitudUnion);
 router.delete('/:id/solicitudes-union/:solicitudId', validateIds, requireTripMember, requireOrganizer, c.rechazarSolicitudUnion);
+router.post('/:id/codigo-invitacion/rotar', validateIds, requireTripMember, requireOrganizer, c.rotarCodigoInvitacion);
 
 export default router;

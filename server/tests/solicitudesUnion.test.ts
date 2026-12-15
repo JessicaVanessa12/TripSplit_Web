@@ -92,6 +92,25 @@ describe('Solicitudes para unirse con código de invitación', () => {
       .set(auth(tokenInvitada)).send({ codigo_invitacion: codigo })).status).toBe(409);
   });
 
+  test('solo el organizador rota el código y el código anterior deja de aceptar solicitudes', async () => {
+    const anterior = codigo;
+    const rotado = await request(app).post(`/api/viajes/${viajeId}/codigo-invitacion/rotar`)
+      .set(auth(tokenAnfitrion));
+    expect(rotado.status).toBe(200);
+    expect(rotado.body.codigo_invitacion).toMatch(/^[A-F0-9]{8}$/);
+    expect(rotado.body.codigo_invitacion).not.toBe(anterior);
+
+    expect((await request(app).post('/api/viajes/unirse').set(auth(tokenInvitada))
+      .send({ codigo_invitacion: anterior })).status).toBe(404);
+    const solicitudNueva = await request(app).post('/api/viajes/unirse').set(auth(tokenInvitada))
+      .send({ codigo_invitacion: rotado.body.codigo_invitacion });
+    expect(solicitudNueva.status).toBe(201);
+    expect(solicitudNueva.body).toMatchObject({ estado: 'pendiente', viaje_id: viajeId });
+
+    expect((await request(app).post(`/api/viajes/${viajeId}/codigo-invitacion/rotar`)
+      .set(auth(tokenInvitada))).status).toBe(403);
+  });
+
   test('solo el anfitrión puede ver y resolver solicitudes', async () => {
     const enviada = await request(app).post('/api/viajes/unirse')
       .set(auth(tokenInvitada)).send({ codigo_invitacion: codigo });

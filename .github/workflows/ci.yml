@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: tripsplit_test
+      E2E_DB_HOST: 127.0.0.1
+      E2E_DB_USER: root
+      E2E_DB_PASSWORD: root
+      E2E_DB_NAME: tripsplit_test
+      JWT_SECRET: ci-test-only-secret-not-for-deployment-0123456789abcdef0123456789abcdef
+      JWT_EXPIRES: 2h
+      CORS_ORIGIN: http://127.0.0.1:3000
+      PORT: 3000
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: tripsplit_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix server
+      - run: npm ci --prefix client
+      - run: npm run build --prefix server
+      - name: Initialize isolated test database
+        run: mysql --host=127.0.0.1 --user=root --password=root tripsplit_test < server/database/schema.sql
+      - run: npm test --prefix server
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Build Docker image
+        run: docker build --tag tripsplit:ci .

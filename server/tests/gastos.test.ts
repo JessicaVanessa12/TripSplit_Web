@@ -40,11 +40,25 @@ describe('Registrar gasto (HU-10)', () => {
     const r = await request(app).post(url()).set(auth(tA)).send(gasto());
     expect(r.status).toBe(201);
     expect(r.body).toMatchObject({ descripcion: 'Cena en Pontocho', monto: 184, categoria: 'comida', fecha: '2026-10-13', pagado_por: { id: idA, nombre: 'Ana' } });
+    expect(r.body).toMatchObject({
+      presupuesto: { excedido: false },
+      alerta_presupuesto: null,
+    });
     expect(r.body.partes).toEqual([
       { usuario_id: idA, nombre: 'Ana', monto: 61.34 },
       { usuario_id: idB, nombre: 'Beto', monto: 61.33 },
       { usuario_id: idC, nombre: 'Cami', monto: 61.33 },
     ]);
+  });
+
+  test('al exceder el presupuesto devuelve el resumen y una alerta sin rechazar el gasto', async () => {
+    const r = await request(app).post(url()).set(auth(tA)).send(gasto({ monto: 3500 }));
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({
+      descripcion: 'Cena en Pontocho',
+      presupuesto: { gastado: 3500, restante: -300, excedido: true },
+      alerta_presupuesto: 'El gasto registrado supera el presupuesto total del viaje.',
+    });
   });
 
   test('la suma de las partes es exactamente el monto', async () => {

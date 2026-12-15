@@ -59,11 +59,13 @@ La contraseña lleva de 8 a 72 caracteres, con letras y números.
 | `GET /api/viajes/:id/solicitudes-union` | Organizador | | 200 lista de `{ id, usuario_id, nombre, correo }` pendientes |
 | `POST /api/viajes/:id/solicitudes-union/:solicitudId/aceptar` | Organizador | | 200 `{ id, nombre, correo, rol: "participante" }` |
 | `DELETE /api/viajes/:id/solicitudes-union/:solicitudId` | Organizador | | 204 |
+| `POST /api/viajes/:id/codigo-invitacion/rotar` | Organizador | | 200 `{ codigo_invitacion }` |
 
 La confirmación antes de eliminar se pide en la pantalla (cliente), no en el servidor.
 
 `rol` es `organizador` o `participante`.
 El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se aceptan minúsculas o mayúsculas. Al rechazar una solicitud se elimina y la persona puede volver a solicitar acceso más tarde. Agregar por correo sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
+La unión con código conserva la aprobación del organizador: `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente. Al rotar el código, el anterior deja de aceptar nuevas solicitudes; las solicitudes ya creadas se conservan.
 
 ## Actividades, gastos, saldos, pagos, equipaje y presupuesto
 
@@ -109,7 +111,7 @@ Un gasto es:
 | Método y ruta | Quién | Cuerpo | Respuesta |
 | --- | --- | --- | --- |
 | `GET /api/viajes/:id/gastos` | Participante | | 200 lista de gastos, del más reciente al más antiguo |
-| `POST /api/viajes/:id/gastos` | Participante | `{ descripcion, monto, categoria, fecha, pagado_por, participantes: [ids] }` | 201 con el gasto |
+| `POST /api/viajes/:id/gastos` | Participante | `{ descripcion, monto, categoria, fecha, pagado_por, participantes: [ids] }` | 201 con el gasto, el resumen actualizado de `presupuesto` y `alerta_presupuesto` (`null` o un mensaje) |
 | `DELETE /api/viajes/:id/gastos/:gastoId` | Quien lo pagó o el organizador | | 204 |
 
 Reglas:
@@ -180,3 +182,4 @@ El estado se guarda en la base de datos, por eso se conserva al recargar la pág
 ```
 
 `excedido` es verdadero cuando `gastado` supera a `total`. En ese caso `restante` es negativo y la pantalla muestra una alerta visual. `porcentaje` va redondeado a un decimal.
+Al registrar un gasto, la respuesta incluye ese mismo resumen actualizado. Si queda excedido, `alerta_presupuesto` contiene un aviso; el gasto no se rechaza por exceder el presupuesto.

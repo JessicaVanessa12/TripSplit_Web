@@ -81,3 +81,9 @@ export async function rechazarSolicitudUnion(viajeId: string, solicitudId: strin
   if (!(await viajeDataSource.rechazarSolicitudUnion(viajeId, solicitudId)))
     throw new ErrorServicio(404, 'Solicitud no encontrada');
 }
+
+export async function rotarCodigoInvitacion(viajeId: string): Promise<{ codigo_invitacion: string }> {
+  const codigo = await viajeDataSource.rotarCodigoInvitacion(viajeId);
+  if (!codigo) throw new ErrorServicio(404, NO_ENCONTRADO);
+  return { codigo_invitacion: codigo };
+}

@@ -115,3 +115,12 @@ export const rechazarSolicitudUnion = async (req: Request, res: Response, next: 
     next(e);
   }
 };
+
+export const rotarCodigoInvitacion = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const resultado = await viajeService.rotarCodigoInvitacion(req.params.id);
+    res.json(resultado);
+  } catch (e) {
+    next(e);
+  }
+};

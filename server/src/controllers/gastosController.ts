@@ -18,8 +18,12 @@ export const crear = async (req: Request, res: Response, next: NextFunction): Pr
   try {
     const viajeId = req.params.id;
     const datos = req.datos as DatosGasto;
-    const gasto = await gastoService.crear(viajeId, datos);
-    res.status(201).json(gasto);
+    const resultado = await gastoService.crearConResumenPresupuesto(viajeId, datos);
+    res.status(201).json({
+      ...resultado.gasto,
+      presupuesto: resultado.presupuesto,
+      alerta_presupuesto: resultado.alerta_presupuesto,
+    });
   } catch (e) {
     next(e);
   }

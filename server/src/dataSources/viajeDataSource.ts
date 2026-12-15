@@ -9,13 +9,14 @@ import type { DatosViaje as DatosFormulario } from '../types/datos';
 
 // las fechas se piden como texto AAAA-MM-DD para que no cambien por la zona horaria
 const FECHAS = "DATE_FORMAT(fecha_inicio,'%Y-%m-%d') AS fecha_inicio, DATE_FORMAT(fecha_fin,'%Y-%m-%d') AS fecha_fin";
+const nuevoCodigoInvitacion = (): string => crypto.randomBytes(4).toString('hex').toUpperCase();
 
 // Crea el viaje y registra al creador como organizador (transacción)
 export async function crear(d: DatosFormulario, organizadorId: number): Promise<Viaje> {
   const cn = await db.getConnection();
   try {
     await cn.beginTransaction();
-    const codigo = crypto.randomBytes(4).toString('hex').toUpperCase();
+    const codigo = nuevoCodigoInvitacion();
     const [r] = await cn.execute<ResultSetHeader>(
       `INSERT INTO viajes (nombre, destino, fecha_inicio, fecha_fin, presupuesto_total, organizador_id, codigo_invitacion)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -103,6 +104,30 @@ export async function buscarIdPorCodigo(codigo: string): Promise<number | null> 
 
 function esEntradaDuplicada(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ER_DUP_ENTRY';
+}
+
+export async function rotarCodigoInvitacion(viajeId: number | string): Promise<string | null> {
+  const [viajes] = await db.execute<RowDataPacket[]>(
+    'SELECT codigo_invitacion FROM viajes WHERE id = ?',
+    [viajeId],
+  );
+  if (!viajes[0]) return null;
+  const codigoActual = String(viajes[0].codigo_invitacion);
+
+  for (let intento = 0; intento < 5; intento += 1) {
+    const codigo = nuevoCodigoInvitacion();
+    if (codigo === codigoActual) continue;
+    try {
+      const [resultado] = await db.execute<ResultSetHeader>(
+        'UPDATE viajes SET codigo_invitacion = ? WHERE id = ?',
+        [codigo, viajeId],
+      );
+      return resultado.affectedRows > 0 ? codigo : null;
+    } catch (error) {
+      if (!esEntradaDuplicada(error)) throw error;
+    }
+  }
+  throw new Error('No se pudo generar un código de invitación único.');
 }
 
 export async function crearSolicitudUnion(viajeId: number, usuarioId: number): Promise<number | null> {
