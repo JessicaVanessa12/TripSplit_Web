@@ -16,7 +16,7 @@ routes -> middlewares (requireAuth, requireTripMember, requireOrganizer, validat
 bcrypt (hash), JWT, validación y saneamiento en servidor, SQL parametrizado, helmet, CORS restringido al origen configurado (el servidor falla al iniciar si falta o es inválido), rate limit en login/registro,
 mensajes genéricos (401), 403 por pertenencia/rol, secretos en .env (fuera de Git).
 
-## Pruebas (server/tests/api.test.js)
+## Pruebas (server/tests/api.test.ts)
 Cubren CP-S01 a CP-S05, CP-S07, CP-S08 y CP-S12 del plan de seguridad: flujos exitosos, entradas inválidas y restricciones de acceso.
 
 ## Pendiente de Sprint 1 (a completar por el equipo)

@@ -1,23 +1,23 @@
 # Historias de usuario
 
-Este registro refleja la funcionalidad observada en `develop`. La columna de estado distingue la implementación base de las ampliaciones de la entrega final. No se asignan números de issue de GitHub sin verificarlos en el tablero.
+Este registro refleja la funcionalidad local integrada revisada para la entrega final. La columna de estado distingue lo implementado de los pendientes de cierre. No se asignan números de issue de GitHub sin verificarlos en el tablero.
 
 | HU | Historia | Responsable según el reparto actual | Estado observado |
 | --- | --- | --- | --- |
-| HU-01 | Como visitante, quiero crear una cuenta para usar TripSplit. | Jessica | Implementada en el alcance actual; revisión final de seguridad pendiente. |
-| HU-02 | Como usuario registrado, quiero iniciar sesión para consultar mis viajes. | Jessica | Implementada en el alcance actual; revisión final de seguridad pendiente. |
+| HU-01 | Como visitante, quiero crear una cuenta para usar TripSplit. | Jessica | Implementada; mantener la revisión de seguridad en el cierre de entrega. |
+| HU-02 | Como usuario registrado, quiero iniciar sesión para consultar mis viajes. | Jessica | Implementada; mantener la revisión de seguridad en el cierre de entrega. |
 | HU-03 | Como usuario autenticado, quiero crear un viaje con destino, fechas y presupuesto para organizarlo con mi grupo. | Danna | Implementada en el alcance actual. |
 | HU-04 | Como participante, quiero ver mis viajes y abrir el detalle de uno para consultar su información. | Danna | Implementada en el alcance actual. |
 | HU-05 | Como organizador, quiero agregar o retirar participantes para controlar quién pertenece al viaje. | Jessica | Implementada en el alcance actual; el flujo de invitación por código requiere aclarar el contrato final. |
 | HU-06 | Como organizador, quiero editar o eliminar un viaje para mantenerlo actualizado. | Jessica | Implementada en el alcance actual. |
-| HU-07 | Como participante, quiero agregar actividades con fecha y hora para planear el itinerario. | Danna | API y pantalla básicas implementadas; ampliación D2 y pantalla separada D3 pendientes. |
-| HU-08 | Como participante, quiero consultar las actividades ordenadas por fecha y hora para seguir el itinerario. | Danna | API y vista básica implementadas; vista por días de D3 pendiente. |
-| HU-09 | Como participante, quiero editar o eliminar actividades del viaje para corregir el itinerario. | Danna | API y vista básica implementadas; mejoras de D2 y D3 pendientes. |
-| HU-10 | Como participante, quiero registrar un gasto y repartirlo entre quienes participaron para llevar cuentas claras. | Jessica | API y flujo básico implementados; integración final con avisos de presupuesto pendiente. |
-| HU-11 | Como participante, quiero consultar saldos y transferencias sugeridas para saber quién debe a quién. | Jessica | API y vista básica existentes; página separada y conexión con presupuesto pendientes. |
-| HU-12 | Como participante, quiero registrar un pago de liquidación para actualizar la deuda del grupo. | Jessica | API implementada; completar y probar el flujo de interfaz según el plan. |
-| HU-13 | Como participante, quiero organizar el equipaje del viaje y marcar artículos listos para coordinar al grupo. | Danna | CRUD básico y vista existentes; ampliación D4 y página separada D5 pendientes. |
-| HU-14 | Como participante, quiero consultar el gasto y presupuesto restante para controlar el costo del viaje. | Jessica, según el reparto final de pantallas de dinero | API básica implementada; avisos, integración y pantalla final pendientes. |
+| HU-07 | Como participante, quiero agregar actividades con fecha y hora para planear el itinerario. | Danna | API detallada D2 y formulario de la página independiente D3 implementados. |
+| HU-08 | Como participante, quiero consultar las actividades ordenadas por fecha y hora para seguir el itinerario. | Danna | API ordenada y pantalla independiente con pestañas por día implementadas. |
+| HU-09 | Como participante, quiero editar o eliminar actividades del viaje para corregir el itinerario. | Danna | API y pantalla independiente implementadas; las pruebas de servidor cubren CRUD y validaciones. |
+| HU-10 | Como participante, quiero registrar un gasto y repartirlo entre quienes participaron para llevar cuentas claras. | Jessica | API, reparto, actualización del presupuesto y aviso al excederlo implementados; falta el flujo E2E de gastos y acordar si hay una alerta previa al exceso. |
+| HU-11 | Como participante, quiero consultar saldos y transferencias sugeridas para saber quién debe a quién. | Jessica | API y página independiente implementadas; falta verificar el flujo financiero completo desde E2E y cualquier contexto de presupuesto exigido por el diseño final. |
+| HU-12 | Como participante, quiero registrar un pago de liquidación para actualizar la deuda del grupo. | Jessica | API y formulario en la página de balances implementados; falta cobertura E2E del pago. |
+| HU-13 | Como participante, quiero organizar el equipaje del viaje y marcar artículos listos para coordinar al grupo. | Danna | API detallada D4 y página independiente D5 implementadas, incluyendo edición, filtros, progreso y asignación automática de artículos personales. |
+| HU-14 | Como participante, quiero consultar el gasto y presupuesto restante para controlar el costo del viaje. | Jessica, según el reparto final de pantallas de dinero | API y pantalla de resumen por categoría implementadas; faltan la cuota por persona y los estados/umbral de alerta si se mantienen como criterios de aceptación. |
 
 ## Criterios de aceptación
 
@@ -50,7 +50,7 @@ Este registro refleja la funcionalidad observada en `develop`. La columna de est
 - El organizador puede agregar y retirar participantes.
 - Un usuario que no es organizador recibe 403.
 - No se permite agregar dos veces a la misma persona.
-- **Pendiente de decisión:** hoy `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud que debe aceptar el organizador. La propuesta J4 usa `{ codigo }` y describe unión inmediata. Jessica debe confirmar el contrato antes de dar ese cambio por aceptado.
+- **Pendiente de decisión:** hoy `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud que debe aceptar el organizador; la interfaz también permite al organizador revisar solicitudes y rotar el código. La propuesta alternativa J4 usa `{ codigo }` y describe unión inmediata. El equipo debe confirmar el contrato antes de cambiar la implementación o dar J4 por cerrado.
 
 ### HU-06 — Editar y eliminar viaje
 
@@ -62,7 +62,7 @@ Este registro refleja la funcionalidad observada en `develop`. La columna de est
 
 - Un participante puede crear una actividad con título, fecha y hora válidos.
 - La fecha debe estar dentro de las fechas del viaje.
-- La ampliación final debe validar categoría, hora de fin posterior a la inicial, costo estimado no negativo con hasta dos decimales y responsable participante.
+- La API final valida categoría, hora de fin posterior a la inicial, costo estimado no negativo con hasta dos decimales y responsable participante.
 
 ### HU-08 — Consultar itinerario
 
@@ -74,13 +74,13 @@ Este registro refleja la funcionalidad observada en `develop`. La columna de est
 
 - Un participante puede editar o eliminar una actividad existente del mismo viaje.
 - Una actividad de otro viaje no se puede consultar, editar ni eliminar usando el id del viaje actual.
-- La pantalla final mantiene los ids de elementos indicados en el plan para no romper pruebas E2E.
+- La pantalla independiente mantiene los ids de elementos usados por sus pruebas E2E.
 
 ### HU-10 — Registrar gastos
 
 - Un participante registra un gasto con monto, categoría y fecha válidos, pagador y participantes del viaje.
 - El reparto se calcula en centavos y la suma de las partes equivale al monto.
-- La ampliación de presupuesto guarda el gasto y adjunta un aviso cuando corresponda, sin bloquear el registro.
+- El registro de gasto devuelve el resumen actualizado y un aviso cuando se excede el presupuesto, sin bloquear el registro. Falta completar este flujo en E2E.
 
 ### HU-11 — Consultar saldos
 
@@ -98,13 +98,13 @@ Este registro refleja la funcionalidad observada en `develop`. La columna de est
 
 - Un participante puede crear, consultar, marcar listo/pendiente y eliminar artículos del viaje.
 - La asignación solo puede ser a un participante del viaje.
-- La ampliación final permite tipo personal/compartido, categoría, prioridad, edición y resumen; un artículo personal sin asignación queda a nombre de quien lo crea.
+- La API y pantalla finales permiten tipo personal/compartido, categoría, prioridad, edición y resumen; un artículo personal sin asignación queda a nombre de quien lo crea.
 
 ### HU-14 — Presupuesto
 
 - Un participante consulta total, gastado, restante, porcentaje y totales por categoría.
 - Los importes conservan precisión de dos decimales.
-- La ampliación final muestra el nivel normal/alerta/excedido, cuota por persona y aviso al registrar un gasto.
+- La pantalla muestra el resumen y advierte cuando el presupuesto ya está excedido. La cuota por persona y el nivel/umbral de alerta previo al exceso aún no están implementados; definirlos antes de cerrar este criterio.
 
 ## Seguimiento de issues
 
