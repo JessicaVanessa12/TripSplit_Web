@@ -51,11 +51,11 @@ El plan está organizado por dependencias y bloques de trabajo, no por fechas. L
 | --- | --- | --- | --- |
 | J5: Playwright, CI y Docker | Jessica | En paralelo donde no requiera pantallas; Playwright antes de D6 | Implementados Playwright, el workflow de CI y la construcción de la imagen Docker. No hay despliegue automático configurado. |
 | D6: pruebas E2E de viaje, actividad, gasto y equipaje | Danna | J5, D3 y D5 | Implementado: el flujo E2E cubre creación/navegación del viaje, actividades, equipaje, registro de gasto y alerta/valores del presupuesto. |
-| Pruebas y cobertura | Ambas | APIs y pantallas integradas | Hay pruebas unitarias y de integración. Falta medir y confirmar el objetivo del 90%; Jest recopila cobertura, pero no aplica ese umbral. |
-| J6: seguridad, arquitectura, README y release | Jessica | Resto de tareas | Documentación creada; falta sincronizarla con el estado final y completar la lista de verificación de release. |
+| Pruebas y cobertura | Ambas | APIs y pantallas integradas | Jest aplica un umbral global de 90% en sentencias, ramas, funciones y líneas; la suite medida supera las cuatro métricas (detalle en `docs/release.md`). |
+| J6: seguridad, arquitectura, README y release | Jessica | Resto de tareas | La lista de release registra verificaciones y pendientes de publicación; el despliegue público queda fuera de esta entrega. |
 | Revisión cruzada, pruebas desde clon limpio y defensa | Ambas | Funcionalidad integrada | Pendiente de confirmación por el equipo. |
 
-**Criterio de salida:** pruebas de servidor y E2E verdes en CI, instalación reproducible, configuración segura, documentación coherente con el código y entrega revisada por ambas. La cobertura objetivo, el despliegue (si forma parte de la entrega) y las comprobaciones desde instalación limpia siguen por cerrar.
+**Criterio de salida:** pruebas de servidor y E2E verdes en CI, instalación reproducible, configuración segura, documentación coherente con el código y entrega revisada por ambas. El umbral de cobertura del 90% ya se cumple; la publicación manual y las comprobaciones desde una instalación limpia quedan pendientes, y el despliegue público no forma parte de esta entrega.
 
 ## Riesgos y acuerdos pendientes
 
@@ -63,4 +63,4 @@ El plan está organizado por dependencias y bloques de trabajo, no por fechas. L
 - D3 y D5, que dependían de J1 y sus APIs, están implementados.
 - D6 debe usar una base aislada; no conectar Playwright a una base con datos reales.
 - `POST /api/viajes/unirse` solo acepta `{ codigo_invitacion }` y crea una solicitud pendiente; no debe confundirse con agregar por correo, que es inmediato.
-- Confirmar el umbral de cobertura; los números y estados de issues deben cotejarse en GitHub Projects por las autoras.
+- El umbral de cobertura de 90% está configurado y cumplido; los números y estados de issues deben cotejarse en GitHub Projects por las autoras.
