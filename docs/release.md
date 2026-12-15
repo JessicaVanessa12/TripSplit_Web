@@ -3,19 +3,20 @@
 ## Verificado en esta entrega
 
 - [x] El flujo de invitación documentado y la interfaz usan `codigo_invitacion`, solicitud pendiente y aprobación del organizador.
-- [x] El servidor compila con `npm run build --prefix server`.
-- [x] La suite del servidor pasó en la base aislada `tripsplit_test`: 26 suites y 435 pruebas.
-- [x] La cobertura global supera el 90% en las cuatro métricas requeridas por Jest: sentencias 97.28%, ramas 93.39%, funciones 100% y líneas 98.34%.
-- [x] El flujo E2E principal pasó con Playwright: 1 prueba aprobada.
+- [x] `npm run build --prefix server`: compilación aprobada.
+- [x] Con `DB_NAME=tripsplit_test`, `npm test --prefix server`: 26 suites y 435 pruebas aprobadas.
+- [x] Cobertura de Jest: sentencias 97.28%, ramas 94.02%, funciones 100% y líneas 98.34%; supera el 90% en las cuatro métricas.
+- [x] Con `CI=true` y Playwright apuntando a `tripsplit_test`, `npm run test:e2e`: 1 prueba aprobada.
+- [x] `npm audit --prefix server`, `npm audit --prefix client` y `npm audit`: 0 vulnerabilidades reportadas.
 - [x] `.github/workflows/ci.yml` configura MySQL aislado, build, pruebas del servidor y E2E, y construcción de la imagen Docker; no configura publicación ni despliegue.
 
 ## Pendiente antes de una publicación manual
 
 - [ ] Confirmar que la ejecución de CI en GitHub Actions termine correctamente para la revisión que se vaya a entregar.
-- [ ] Verificar el contenedor desde una configuración limpia y con una base MySQL nueva.
+- [ ] Verificar el contenedor desde una configuración limpia y con una base MySQL nueva. Docker Engine no está disponible en el entorno local donde se hizo esta revisión.
 - [ ] Revisar que `JWT_SECRET`, las credenciales de base de datos y demás secretos sean valores propios del entorno, no ejemplos.
 - [ ] Configurar HTTPS, `CORS_ORIGIN` con el origen final y persistencia y respaldos de MySQL en el host elegido.
-- [ ] Revisar dependencias vulnerables y actualizar notas de versión y documentación de publicación.
+- [ ] Actualizar las notas de versión y la documentación de publicación cuando se elija el host.
 
 ## Despliegue: fuera del alcance de esta entrega
 

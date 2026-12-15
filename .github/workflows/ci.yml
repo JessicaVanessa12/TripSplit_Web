@@ -46,6 +46,11 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix server
       - run: npm ci --prefix client
+      - name: Audit dependencies
+        run: |
+          npm audit
+          npm audit --prefix server
+          npm audit --prefix client
       - run: npm run build --prefix server
       - name: Initialize isolated test database
         run: mysql --host=127.0.0.1 --user=root --password=root tripsplit_test < server/database/schema.sql

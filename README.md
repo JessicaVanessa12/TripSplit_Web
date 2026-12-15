@@ -16,6 +16,19 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 * **Base de Datos:** MySQL 
 * **Pruebas E2E:** Playwright
 
+## Documentación
+
+| Documento | Contenido |
+| --- | --- |
+| [Requisitos](docs/requirements/requirements.md) | Alcance funcional, actores y requisitos de calidad |
+| [Historias de usuario](docs/user-stories/user-stories.md) | HU-01 a HU-14 y criterios de aceptación |
+| [Casos de uso](docs/use-cases/use-cases.md) | Flujos principales y controles comunes |
+| [Plan de sprints](docs/sprint-plan/sprint-plan.md) | Dependencias, responsables y estado observado |
+| [Arquitectura](docs/architecture.md) | Componentes y separación de responsabilidades |
+| [Modelo ER](docs/er-diagram/diagram.md) | Entidades y relaciones del esquema |
+| [Seguridad](docs/security.md) | Controles y recomendaciones de operación |
+| [Contrato API](docs/api.md) | Rutas, cuerpos, respuestas y errores |
+| [Lista de entrega](docs/release.md) | Validaciones realizadas y pendientes explícitos |
 
 ## Funcionalidades Principales
 
@@ -26,8 +39,8 @@ TripSplit es una aplicación web diseñada para simplificar la organización de 
 * **Presupuesto & Resumen Gráfico:** Gráficas en tiempo real para visualizar el presupuesto consumido vs. disponible.
 
 ## Instalación
-1. Instalar las dependencias del servidor: `cd server` y luego `npm install`.
-2. Instalar las dependencias del cliente: `cd client` y luego `npm install` (instala jQuery).
+1. Instalar las dependencias del servidor desde la raíz: `npm ci --prefix server`.
+2. Instalar las dependencias del cliente desde la raíz: `npm ci --prefix client` (instala jQuery).
 3. Crear la base de datos: `mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS tripsplit CHARACTER SET utf8mb4;"`.
 4. Importar el esquema (desde la raíz del proyecto): `mysql -u root -p tripsplit < server/database/schema.sql`.
    En Windows con XAMPP, inicia MySQL desde XAMPP Control Panel. Si PowerShell no reconoce `mysql`, agrega el directorio de XAMPP al PATH de esa sesión: `$env:Path += ';C:\xampp\mysql\bin'` (ajusta la ruta si instalaste XAMPP en otro lugar). Para importar el esquema desde PowerShell, ejecuta la redirección dentro de `cmd.exe`: `cmd.exe /c "mysql -u root -p tripsplit < server\database\schema.sql"`.
