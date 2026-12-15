@@ -21,15 +21,7 @@ export async function listarPorViaje(viajeId: string): Promise<Actividad[]> {
     `SELECT ${CAMPOS} FROM actividades WHERE viaje_id = ? ORDER BY fecha ASC, hora ASC, id ASC`,
     [viajeId]
   );
-  return rows.map((r) => new Actividad({
-    id: Number(r.id),
-    titulo: String(r.titulo),
-    descripcion: r.descripcion === null ? null : String(r.descripcion),
-    lugar: r.lugar === null ? null : String(r.lugar),
-    fecha: String(r.fecha),
-    hora: String(r.hora),
-    creado_por: Number(r.creado_por),
-  }));
+  return rows.map((fila) => Actividad.desdeFila(fila));
 }
 
 export async function buscarPorIdYViaje(viajeId: string, actividadId: string): Promise<Actividad | null> {
@@ -39,15 +31,7 @@ export async function buscarPorIdYViaje(viajeId: string, actividadId: string): P
   );
   const r = rows[0];
   if (!r) return null;
-  return new Actividad({
-    id: Number(r.id),
-    titulo: String(r.titulo),
-    descripcion: r.descripcion === null ? null : String(r.descripcion),
-    lugar: r.lugar === null ? null : String(r.lugar),
-    fecha: String(r.fecha),
-    hora: String(r.hora),
-    creado_por: Number(r.creado_por),
-  });
+  return Actividad.desdeFila(r);
 }
 
 export async function crear(viajeId: string, datos: DatosActividad, creadoPor: number): Promise<Actividad> {

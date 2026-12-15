@@ -67,6 +67,12 @@ El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se ac
 
 ## Actividades, gastos, saldos, pagos, equipaje y presupuesto
 
+### Campos añadidos al esquema (J0)
+
+La tabla `actividades` incorpora `categoria` (texto, por defecto `general`), `hora_fin` (hora opcional), `costo_estimado` (monto opcional no negativo) y `responsable_id` (id de usuario opcional; se pone en `NULL` si se elimina ese usuario). `items_equipaje` incorpora `tipo` y `categoria` (texto, ambos con valor por defecto `general`) y `prioridad` (`baja`, `media` o `alta`, por defecto `media`). Los valores por defecto mantienen compatibles las escrituras existentes.
+
+Estos campos quedan disponibles en el esquema; las rutas existentes de actividades y equipaje aún no los reciben ni los devuelven. Su exposición en la API requiere las ampliaciones de D2 y D4.
+
 ### HU-07, HU-08 y HU-09: actividades del itinerario (Danna)
 
 Una actividad es `{ id, titulo, descripcion, lugar, fecha, hora, creado_por }`.
