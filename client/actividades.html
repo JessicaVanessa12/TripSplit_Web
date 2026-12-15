@@ -11,17 +11,110 @@
 </head>
 <body data-section="activities">
     <div id="trip-shell"></div>
-    <main class="container">
-        <p id="page-msg" class="alert" role="alert"></p>
-        <section class="card hero-card">
-            <p id="page-context" class="badge"></p>
-            <h1 id="page-title" class="trip-title">Itinerario y actividades</h1>
-            <p id="page-description" class="muted">Consulta y organiza los planes del grupo por fecha y hora.</p>
-            <a id="section-link" class="btn" href="#">Abrir actividades en el resumen del viaje</a>
+    <main class="container section-page">
+        <p id="page-msg" class="alert" role="alert" aria-live="polite"></p>
+
+        <section class="card hero-card section-hero">
+            <div>
+                <p class="eyebrow">PLANEA EL VIAJE</p>
+                <p id="page-context" class="badge"></p>
+                <h1 class="trip-title">Itinerario y actividades</h1>
+                <p class="muted">Organiza los planes del grupo por día, horario y responsable.</p>
+            </div>
+            <a class="btn-ghost" href="trip.html" id="back-to-trip">Ver resumen del viaje</a>
         </section>
+
+        <div id="activities-workspace" class="section-workspace">
+            <section class="card" aria-labelledby="activities-heading">
+                <div class="row section-heading">
+                    <div>
+                        <h2 id="activities-heading">Actividades por día</h2>
+                        <p class="muted">Selecciona una fecha para consultar o actualizar el itinerario.</p>
+                    </div>
+                    <button id="btn-new-activity" class="btn" type="button">Agregar actividad</button>
+                </div>
+
+                <div id="activities-days" class="chips activity-days" role="tablist" aria-label="Días del itinerario"></div>
+                <div id="activity-day-summary" class="activity-day-summary muted" aria-live="polite"></div>
+                <ul id="activities-list" class="list activity-list" aria-live="polite"></ul>
+                <p id="activities-empty" class="empty" hidden>No hay actividades para este día. Agrega el primer plan.</p>
+            </section>
+
+            <section id="activity-form-panel" class="card" aria-labelledby="activity-form-heading" hidden>
+                <div class="row section-heading">
+                    <div>
+                        <h2 id="activity-form-heading">Nueva actividad</h2>
+                        <p class="muted">Completa los detalles del plan.</p>
+                    </div>
+                    <button id="btn-cancel-activity" class="btn-ghost" type="button" aria-label="Cerrar formulario">×</button>
+                </div>
+
+                <form id="activity-form" novalidate>
+                    <label class="field">
+                        Nombre de la actividad
+                        <input id="act-titulo" name="titulo" maxlength="150" placeholder="Ej. Visita al centro histórico" required>
+                    </label>
+
+                    <div class="field-grid">
+                        <label class="field">
+                            Categoría
+                            <select id="act-categoria" name="categoria" required>
+                                <option value="general">General</option>
+                                <option value="turismo">Turismo</option>
+                                <option value="comida">Comida</option>
+                                <option value="transporte">Transporte</option>
+                                <option value="descanso">Descanso</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            Responsable
+                            <select id="act-responsable" name="responsable_id">
+                                <option value="">Sin responsable</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label class="field">
+                        Lugar
+                        <input id="act-lugar" name="lugar" maxlength="150" placeholder="Ej. Plaza principal">
+                    </label>
+
+                    <div class="field-grid">
+                        <label class="field">
+                            Fecha
+                            <input id="act-fecha" name="fecha" type="date" required>
+                        </label>
+                        <label class="field">
+                            Costo estimado
+                            <input id="act-costo" name="costo_estimado" type="number" min="0" step="0.01" placeholder="Opcional">
+                        </label>
+                        <label class="field">
+                            Hora de inicio
+                            <input id="act-hora" name="hora" type="time" required>
+                        </label>
+                        <label class="field">
+                            Hora de fin
+                            <input id="act-hora-fin" name="hora_fin" type="time">
+                        </label>
+                    </div>
+
+                    <label class="field">
+                        Descripción
+                        <input id="act-descripcion" name="descripcion" maxlength="300" placeholder="Detalles o punto de encuentro">
+                    </label>
+
+                    <p id="activities-msg" class="alert" role="alert" aria-live="polite"></p>
+                    <div class="form-actions">
+                        <button id="btn-save-activity" class="btn" type="submit">Guardar actividad</button>
+                        <button id="btn-cancel-activity-text" class="btn-ghost" type="button">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+        </div>
     </main>
     <footer class="footer">TripSplit · Finanzas compartidas en grupo</footer>
     <script src="node_modules/jquery/dist/jquery.min.js"></script>
-    <script type="module" src="js/trip-section-page.js"></script>
+    <script type="module" src="js/activities-page.js"></script>
 </body>
 </html>

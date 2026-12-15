@@ -11,17 +11,140 @@
 </head>
 <body data-section="luggage">
     <div id="trip-shell"></div>
-    <main class="container">
-        <p id="page-msg" class="alert" role="alert"></p>
-        <section class="card hero-card">
-            <p id="page-context" class="badge"></p>
-            <h1 id="page-title" class="trip-title">Lista de equipaje</h1>
-            <p id="page-description" class="muted">Coordina los artículos del grupo y su estado de preparación.</p>
-            <a id="section-link" class="btn" href="#">Abrir equipaje en el resumen del viaje</a>
+    <main class="container section-page">
+        <p id="page-msg" class="alert" role="alert" aria-live="polite"></p>
+
+        <section class="card hero-card section-hero">
+            <div>
+                <p class="eyebrow">VIAJA PREPARADO</p>
+                <p id="page-context" class="badge"></p>
+                <h1 class="trip-title">Lista de equipaje</h1>
+                <p class="muted">Coordina lo que lleva cada persona y lo que comparte el grupo.</p>
+            </div>
+            <button id="btn-new-luggage" class="btn" type="button">Agregar artículo</button>
         </section>
+
+        <section class="card luggage-progress-card" aria-labelledby="luggage-progress-heading">
+            <div class="row section-heading">
+                <div>
+                    <h2 id="luggage-progress-heading">Progreso del equipaje</h2>
+                    <p id="luggage-progress-label" class="muted" aria-live="polite">Cargando progreso…</p>
+                </div>
+                <div class="stats luggage-stats">
+                    <div class="stat"><small>Listos</small><strong id="luggage-ready-count">0</strong></div>
+                    <div class="stat"><small>Pendientes</small><strong id="luggage-pending-count">0</strong></div>
+                </div>
+            </div>
+            <div class="progress luggage-progress" role="progressbar" aria-label="Progreso de equipaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="luggage-progress-bar"></i>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="luggage-filters-heading">
+            <div class="row luggage-filters-heading">
+                <div>
+                    <h2 id="luggage-filters-heading">Artículos del viaje</h2>
+                    <p id="luggage-filter-count" class="muted"></p>
+                </div>
+            </div>
+            <div class="luggage-filters">
+                <label class="field">
+                    Buscar
+                    <input id="luggage-search" type="search" placeholder="Buscar artículos">
+                </label>
+                <label class="field">
+                    Estado
+                    <select id="luggage-status-filter">
+                        <option value="todos">Todos</option>
+                        <option value="pendientes">Pendientes</option>
+                        <option value="listos">Listos</option>
+                    </select>
+                </label>
+                <label class="field">
+                    Categoría
+                    <select id="luggage-category-filter">
+                        <option value="todas">Todas las categorías</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+
+        <section id="luggage-form-panel" class="card" aria-labelledby="luggage-form-heading" hidden>
+            <div class="row section-heading">
+                <div>
+                    <h2 id="luggage-form-heading">Agregar artículo</h2>
+                    <p class="muted">Elige si es personal o compartido con el grupo.</p>
+                </div>
+                <button id="btn-close-luggage-form" class="btn-ghost" type="button" aria-label="Cerrar formulario">×</button>
+            </div>
+            <form id="luggage-form" novalidate>
+                <div class="luggage-form-grid">
+                    <label class="field">
+                        Nombre del artículo
+                        <input id="luggage-name" name="nombre" maxlength="120" placeholder="Ej. Botiquín de primeros auxilios" required>
+                    </label>
+                    <label class="field">
+                        Tipo
+                        <select id="luggage-type" name="tipo" required>
+                            <option value="compartido">Compartido</option>
+                            <option value="personal">Personal</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        Categoría
+                        <input id="luggage-category" name="categoria" maxlength="40" value="general" placeholder="Ej. Documentos" required>
+                    </label>
+                    <label class="field">
+                        Prioridad
+                        <select id="luggage-priority" name="prioridad" required>
+                            <option value="baja">Baja</option>
+                            <option value="media" selected>Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </label>
+                    <label id="luggage-assignee-field" class="field">
+                        Asignar a (opcional)
+                        <select id="luggage-assignee" name="asignado_a">
+                            <option value="">Sin asignar</option>
+                        </select>
+                    </label>
+                    <p id="luggage-personal-note" class="muted" hidden>Este artículo se asignará automáticamente a quien lo agregue.</p>
+                </div>
+                <p id="luggage-form-msg" class="alert" role="alert" aria-live="polite"></p>
+                <div class="form-actions">
+                    <button id="btn-save-luggage" class="btn" type="submit">Guardar artículo</button>
+                    <button id="btn-cancel-luggage" class="btn-ghost" type="button">Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="luggage-sections">
+            <section class="card" aria-labelledby="shared-luggage-heading">
+                <div class="row section-heading">
+                    <div>
+                        <h2 id="shared-luggage-heading">Compartido</h2>
+                        <p class="muted">Artículos para el grupo.</p>
+                    </div>
+                    <span id="shared-luggage-count" class="badge">0</span>
+                </div>
+                <ul id="shared-luggage-list" class="list luggage-list" aria-live="polite"></ul>
+                <p id="shared-luggage-empty" class="empty" hidden>No hay artículos compartidos con estos filtros.</p>
+            </section>
+            <section class="card" aria-labelledby="personal-luggage-heading">
+                <div class="row section-heading">
+                    <div>
+                        <h2 id="personal-luggage-heading">Personal</h2>
+                        <p class="muted">Artículos de cada persona.</p>
+                    </div>
+                    <span id="personal-luggage-count" class="badge">0</span>
+                </div>
+                <ul id="personal-luggage-list" class="list luggage-list" aria-live="polite"></ul>
+                <p id="personal-luggage-empty" class="empty" hidden>No hay artículos personales con estos filtros.</p>
+            </section>
+        </div>
     </main>
     <footer class="footer">TripSplit · Finanzas compartidas en grupo</footer>
     <script src="node_modules/jquery/dist/jquery.min.js"></script>
-    <script type="module" src="js/trip-section-page.js"></script>
+    <script type="module" src="js/equipaje-page.js"></script>
 </body>
 </html>
