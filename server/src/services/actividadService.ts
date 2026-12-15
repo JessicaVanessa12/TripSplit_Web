@@ -15,17 +15,25 @@ async function validarFechaEnViaje(viajeId: string, fecha: string): Promise<void
   }
 }
 
+async function validarResponsable(viajeId: string, responsableId: number | null): Promise<void> {
+  if (responsableId !== null && !await actividadDataSource.usuarioParticipaEnViaje(viajeId, responsableId)) {
+    throw new ErrorServicio(400, 'La persona responsable debe participar en el viaje.');
+  }
+}
+
 export function listar(viajeId: string): Promise<Actividad[]> {
   return actividadDataSource.listarPorViaje(viajeId);
 }
 
 export async function crear(viajeId: string, datos: DatosActividad, usuarioId: number): Promise<Actividad> {
   await validarFechaEnViaje(viajeId, datos.fecha);
+  await validarResponsable(viajeId, datos.responsable_id);
   return actividadDataSource.crear(viajeId, datos, usuarioId);
 }
 
 export async function editar(viajeId: string, actividadId: string, datos: DatosActividad): Promise<Actividad> {
   await validarFechaEnViaje(viajeId, datos.fecha);
+  await validarResponsable(viajeId, datos.responsable_id);
   const actualizada = await actividadDataSource.actualizar(viajeId, actividadId, datos);
   if (!actualizada) throw new ErrorServicio(404, 'Actividad no encontrada');
   return actualizada;

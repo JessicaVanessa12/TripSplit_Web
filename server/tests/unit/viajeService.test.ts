@@ -132,4 +132,14 @@ describe('viajeService', () => {
     ds.rechazarSolicitudUnion.mockResolvedValueOnce(false);
     await expect(viajeService.rechazarSolicitudUnion('1', '8')).rejects.toMatchObject({ status: 404 });
   });
+
+  test('rotar código de invitación devuelve el código nuevo y da 404 si no existe el viaje', async () => {
+    ds.rotarCodigoInvitacion.mockResolvedValueOnce('EF901234');
+    await expect(viajeService.rotarCodigoInvitacion('1'))
+      .resolves.toEqual({ codigo_invitacion: 'EF901234' });
+    expect(ds.rotarCodigoInvitacion).toHaveBeenCalledWith('1');
+
+    ds.rotarCodigoInvitacion.mockResolvedValueOnce(null);
+    await expect(viajeService.rotarCodigoInvitacion('99')).rejects.toMatchObject({ status: 404 });
+  });
 });

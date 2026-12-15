@@ -3,10 +3,12 @@ process.env.NODE_ENV = 'test';
 import * as gastoDataSource from '../../src/dataSources/gastoDataSource';
 import * as viajeDataSource from '../../src/dataSources/viajeDataSource';
 import * as gastoService from '../../src/services/gastoService';
+import * as presupuestoService from '../../src/services/presupuestoService';
 import Gasto from '../../src/models/gasto';
 
 jest.mock('../../src/dataSources/gastoDataSource');
 jest.mock('../../src/dataSources/viajeDataSource');
+jest.mock('../../src/services/presupuestoService');
 // versiones con tipos de jest para decirle a los datos falsos qué devolver en cada prueba
 const gastos = jest.mocked(gastoDataSource);
 const viajes = jest.mocked(viajeDataSource);
@@ -69,6 +71,45 @@ describe('gastoService.crear', () => {
     miembros(1, 2);
     await expect(gastoService.crear('4', datos)).rejects.toMatchObject({ status: 400 });
     expect(gastos.crear).not.toHaveBeenCalled();
+  });
+
+  test('incluye el resumen actualizado y una alerta cuando el gasto excede el presupuesto', async () => {
+    miembros(1, 2, 3);
+    gastos.crear.mockResolvedValue(7);
+    gastos.buscarPorId.mockResolvedValue(unGasto());
+    jest.mocked(presupuestoService.obtener).mockResolvedValue({
+      total: 80,
+      gastado: 100,
+      restante: -20,
+      porcentaje: 125,
+      excedido: true,
+      por_categoria: [{ categoria: 'comida', total: 100 }],
+    });
+
+    await expect(gastoService.crearConResumenPresupuesto('4', datos)).resolves.toMatchObject({
+      gasto: { id: 7 },
+      presupuesto: { excedido: true, restante: -20 },
+      alerta_presupuesto: 'El gasto registrado supera el presupuesto total del viaje.',
+    });
+  });
+
+  test('incluye un resumen sin alerta si no se ha excedido el presupuesto', async () => {
+    miembros(1, 2, 3);
+    gastos.crear.mockResolvedValue(7);
+    gastos.buscarPorId.mockResolvedValue(unGasto());
+    jest.mocked(presupuestoService.obtener).mockResolvedValue({
+      total: 200,
+      gastado: 100,
+      restante: 100,
+      porcentaje: 50,
+      excedido: false,
+      por_categoria: [{ categoria: 'comida', total: 100 }],
+    });
+
+    await expect(gastoService.crearConResumenPresupuesto('4', datos)).resolves.toMatchObject({
+      presupuesto: { excedido: false, restante: 100 },
+      alerta_presupuesto: null,
+    });
   });
 });
 

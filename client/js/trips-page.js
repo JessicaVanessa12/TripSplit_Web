@@ -1,4 +1,4 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 import { el, form, notify, money, requireSession, tripStatus } from './ui.js';
 
 const user = requireSession();

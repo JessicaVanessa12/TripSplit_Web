@@ -4,8 +4,10 @@ import * as gastoDataSource from '../dataSources/gastoDataSource';
 import * as viajeDataSource from '../dataSources/viajeDataSource';
 import ErrorServicio from './errorServicio';
 import type Gasto from '../models/gasto';
+import type { Presupuesto } from '../models/presupuesto';
 import type { Rol } from '../models/viaje';
 import type { DatosGasto } from '../types/datos';
+import * as presupuestoService from './presupuestoService';
 
 // Divide el monto en partes iguales trabajando en centavos, para que no haya errores de decimales.
 // Lo que sobra de la división se le suma a la primera persona, así la suma de las partes es exactamente el monto.
@@ -27,6 +29,21 @@ export async function crear(viajeId: string, datos: DatosGasto): Promise<Gasto> 
   const id = await gastoDataSource.crear(viajeId, datos, partes);
   // el gasto se acaba de guardar, por eso siempre existe
   return (await gastoDataSource.buscarPorId(viajeId, id))!;
+}
+
+export async function crearConResumenPresupuesto(
+  viajeId: string,
+  datos: DatosGasto,
+): Promise<{ gasto: Gasto; presupuesto: Presupuesto; alerta_presupuesto: string | null }> {
+  const gasto = await crear(viajeId, datos);
+  const presupuesto = await presupuestoService.obtener(viajeId);
+  return {
+    gasto,
+    presupuesto,
+    alerta_presupuesto: presupuesto.excedido
+      ? 'El gasto registrado supera el presupuesto total del viaje.'
+      : null,
+  };
 }
 
 export function listar(viajeId: string): Promise<Gasto[]> {

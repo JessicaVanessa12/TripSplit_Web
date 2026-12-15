@@ -59,11 +59,13 @@ La contraseña lleva de 8 a 72 caracteres, con letras y números.
 | `GET /api/viajes/:id/solicitudes-union` | Organizador | | 200 lista de `{ id, usuario_id, nombre, correo }` pendientes |
 | `POST /api/viajes/:id/solicitudes-union/:solicitudId/aceptar` | Organizador | | 200 `{ id, nombre, correo, rol: "participante" }` |
 | `DELETE /api/viajes/:id/solicitudes-union/:solicitudId` | Organizador | | 204 |
+| `POST /api/viajes/:id/codigo-invitacion/rotar` | Organizador | | 200 `{ codigo_invitacion }` |
 
 La confirmación antes de eliminar se pide en la pantalla (cliente), no en el servidor.
 
 `rol` es `organizador` o `participante`.
 El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se aceptan minúsculas o mayúsculas. Al rechazar una solicitud se elimina y la persona puede volver a solicitar acceso más tarde. Agregar por correo sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
+La unión con código conserva la aprobación del organizador: `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente. Al rotar el código, el anterior deja de aceptar nuevas solicitudes; las solicitudes ya creadas se conservan.
 
 ## Actividades, gastos, saldos, pagos, equipaje y presupuesto
 
@@ -71,20 +73,24 @@ El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se ac
 
 La tabla `actividades` incorpora `categoria` (texto, por defecto `general`), `hora_fin` (hora opcional), `costo_estimado` (monto opcional no negativo) y `responsable_id` (id de usuario opcional; se pone en `NULL` si se elimina ese usuario). `items_equipaje` incorpora `tipo` y `categoria` (texto, ambos con valor por defecto `general`) y `prioridad` (`baja`, `media` o `alta`, por defecto `media`). Los valores por defecto mantienen compatibles las escrituras existentes.
 
-Estos campos quedan disponibles en el esquema; las rutas existentes de actividades y equipaje aún no los reciben ni los devuelven. Su exposición en la API requiere las ampliaciones de D2 y D4.
+Las rutas de actividades y equipaje exponen estos campos como se detalla a continuación.
 
 ### HU-07, HU-08 y HU-09: actividades del itinerario (Danna)
 
-Una actividad es `{ id, titulo, descripcion, lugar, fecha, hora, creado_por }`.
+Una actividad es `{ id, titulo, descripcion, lugar, categoria, fecha, hora, hora_fin, costo_estimado, responsable, creado_por }`. `responsable` es `{ id, nombre }` o `null`.
 
 | Método y ruta | Quién | Cuerpo | Respuesta |
 | --- | --- | --- | --- |
 | `GET /api/viajes/:id/actividades` | Participante | | 200 lista ordenada por `fecha` y luego `hora`. Agrupar por día es trabajo de la pantalla |
-| `POST /api/viajes/:id/actividades` | Participante | `{ titulo, descripcion?, lugar?, fecha, hora }` | 201 con la actividad |
+| `POST /api/viajes/:id/actividades` | Participante | `{ titulo, descripcion?, lugar?, categoria?, fecha, hora, hora_fin?, costo_estimado?, responsable_id? }` | 201 con la actividad |
 | `PUT /api/viajes/:id/actividades/:actividadId` | Participante | Los mismos campos | 200 con la actividad actualizada |
 | `DELETE /api/viajes/:id/actividades/:actividadId` | Participante | | 204 |
 
-Reglas: el título es obligatorio, la hora tiene formato `HH:MM` y la fecha debe estar dentro de las fechas del viaje.
+Reglas:
+- `titulo` es obligatorio; `categoria` acepta texto de hasta 40 caracteres y por defecto es `general`.
+- La fecha debe estar dentro de las fechas del viaje. `hora` y `hora_fin` usan `HH:MM`; si hay hora de fin, debe ser posterior a la de inicio.
+- `costo_estimado` es opcional, no negativo y con máximo dos decimales.
+- `responsable_id` es opcional y, si se indica, debe pertenecer a un participante del viaje. La respuesta incluye su id y nombre.
 
 ### HU-10: gastos (Jessica)
 
@@ -109,7 +115,7 @@ Un gasto es:
 | Método y ruta | Quién | Cuerpo | Respuesta |
 | --- | --- | --- | --- |
 | `GET /api/viajes/:id/gastos` | Participante | | 200 lista de gastos, del más reciente al más antiguo |
-| `POST /api/viajes/:id/gastos` | Participante | `{ descripcion, monto, categoria, fecha, pagado_por, participantes: [ids] }` | 201 con el gasto |
+| `POST /api/viajes/:id/gastos` | Participante | `{ descripcion, monto, categoria, fecha, pagado_por, participantes: [ids] }` | 201 con el gasto, el resumen actualizado de `presupuesto` y `alerta_presupuesto` (`null` o un mensaje) |
 | `DELETE /api/viajes/:id/gastos/:gastoId` | Quien lo pagó o el organizador | | 204 |
 
 Reglas:
@@ -148,16 +154,20 @@ Quien paga es siempre el usuario que tiene la sesión. Se rechaza con 400 si el 
 
 ### HU-13: equipaje (Danna)
 
-Un ítem es `{ id, nombre, listo, asignado_a, creado_por }`, donde `asignado_a` es `{ id, nombre }` o `null`.
+Un ítem es `{ id, nombre, tipo, categoria, prioridad, listo, asignado_a, creado_por }`, donde `asignado_a` es `{ id, nombre }` o `null`.
 
 | Método y ruta | Quién | Cuerpo | Respuesta |
 | --- | --- | --- | --- |
 | `GET /api/viajes/:id/equipaje` | Participante | | 200 lista de ítems |
-| `POST /api/viajes/:id/equipaje` | Participante | `{ nombre, asignado_a? }` | 201 con el ítem |
+| `GET /api/viajes/:id/equipaje/resumen` | Participante | | 200 `{ total, listos, pendientes, porcentaje }` |
+| `POST /api/viajes/:id/equipaje` | Participante | `{ nombre, tipo?, categoria?, prioridad?, asignado_a? }` | 201 con el ítem |
+| `PUT /api/viajes/:id/equipaje/:itemId` | Participante | Los mismos campos | 200 con el ítem actualizado; conserva `listo` |
 | `PATCH /api/viajes/:id/equipaje/:itemId` | Participante | `{ listo: true }` o `{ listo: false }` | 200 con el ítem |
 | `DELETE /api/viajes/:id/equipaje/:itemId` | Participante | | 204 |
 
-El estado se guarda en la base de datos, por eso se conserva al recargar la página.
+`tipo` es `personal` o `compartido` (por defecto `compartido`); `categoria` acepta texto de hasta 40 caracteres (por defecto `general`); `prioridad` es `baja`, `media` o `alta` (por defecto `media`). `asignado_a`, si se indica, debe ser participante del viaje. Un artículo personal sin asignación explícita se asigna a quien lo crea; al editarlo como personal sin indicar asignación, conserva como responsable a su creador. Un artículo compartido sin asignación queda sin asignar.
+
+El resumen cuenta los artículos listos y pendientes. `porcentaje` es el porcentaje de artículos listos, redondeado a un decimal; en un viaje sin artículos vale `0`. El estado se guarda en la base de datos, por eso se conserva al recargar la página.
 
 ### HU-14: presupuesto (Jessica, la pantalla es de Danna)
 
@@ -180,3 +190,4 @@ El estado se guarda en la base de datos, por eso se conserva al recargar la pág
 ```
 
 `excedido` es verdadero cuando `gastado` supera a `total`. En ese caso `restante` es negativo y la pantalla muestra una alerta visual. `porcentaje` va redondeado a un decimal.
+Al registrar un gasto, la respuesta incluye ese mismo resumen actualizado. Si queda excedido, `alerta_presupuesto` contiene un aviso; el gasto no se rechaza por exceder el presupuesto.

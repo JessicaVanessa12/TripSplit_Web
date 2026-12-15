@@ -41,23 +41,49 @@ describe('modelos desdeFila', () => {
       titulo: '  Museo  ',
       descripcion: null,
       lugar: ' Centro ',
+      categoria: 'turismo',
       fecha: '2026-10-12',
       hora: '09:30',
+      hora_fin: '12:00',
+      costo_estimado: '0.00',
+      responsable_id: '2',
+      responsable_nombre: 'Ana',
       creado_por: 2,
     });
-    expect(actividad).toMatchObject({ titulo: 'Museo', lugar: 'Centro', id: 1 });
+    expect(actividad).toMatchObject({
+      titulo: 'Museo',
+      lugar: 'Centro',
+      categoria: 'turismo',
+      hora_fin: '12:00',
+      costo_estimado: 0,
+      responsable: { id: 2, nombre: 'Ana' },
+      id: 1,
+    });
     expect(() => Actividad.desdeFila({
       id: 0, titulo: 'Museo', descripcion: null, lugar: null,
-      fecha: '2026-10-12', hora: '09:30', creado_por: 2,
+      categoria: 'general', fecha: '2026-10-12', hora: '09:30',
+      hora_fin: null, costo_estimado: null, responsable_id: null,
+      responsable_nombre: null, creado_por: 2,
     })).toThrow('Fila de actividad inválida.');
   });
 
   test('mapea booleanos de MySQL y valida la persona asignada', () => {
     const item = ItemEquipaje.desdeFila({
       id: 1, nombre: 'Botiquín', listo: 1, asignado_id: '2',
+      tipo: 'personal', categoria: 'salud', prioridad: 'alta',
       asignado_nombre: 'Ana', creado_por: 2,
     });
-    expect(item).toMatchObject({ listo: true, asignado_a: { id: 2, nombre: 'Ana' } });
+    expect(item).toMatchObject({
+      listo: true,
+      tipo: 'personal',
+      categoria: 'salud',
+      prioridad: 'alta',
+      asignado_a: { id: 2, nombre: 'Ana' },
+    });
+    expect(ItemEquipaje.desdeFila({
+      id: 3, nombre: 'Manta', listo: false, tipo: 'general', categoria: 'general',
+      prioridad: 'media', asignado_id: null, asignado_nombre: null, creado_por: 2,
+    }).tipo).toBe('compartido');
     expect(() => ItemEquipaje.desdeFila({
       id: 1, nombre: 'Botiquín', listo: 'yes', asignado_id: null,
       asignado_nombre: null, creado_por: 2,

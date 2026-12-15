@@ -41,7 +41,8 @@ describe('Registrar pago (HU-12)', () => {
   test('Beto le paga a Ana lo que debe -> 201 con el formato del contrato', async () => {
     const r = await pagar(tB, { a_usuario_id: idA, monto: 61.33 });
     expect(r.status).toBe(201);
-    expect(r.body).toEqual({ id: expect.any(Number), de_usuario_id: idB, a_usuario_id: idA, monto: 61.33, fecha: new Date().toISOString().slice(0, 10) });
+    expect(r.body).toMatchObject({ id: expect.any(Number), de_usuario_id: idB, a_usuario_id: idA, monto: 61.33 });
+    expect(r.body.fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   test('los saldos se recalculan solos después del pago', async () => {

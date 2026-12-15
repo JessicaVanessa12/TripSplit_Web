@@ -1,4 +1,4 @@
-﻿// Ayudantes para el DOM usando jQuery (se carga antes de estos módulos, en cada html).
+// Ayudantes para el DOM usando jQuery (se carga antes de estos módulos, en cada html).
 // Siempre se usa .text() y nunca .html() para evitar XSS con datos de usuarios.
 import { session } from './api.js';
 
@@ -9,7 +9,10 @@ export function el(tag, cls, text) {
   return n;
 }
 export const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-export const money = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' USD';
+export const money = (n) => '$' + Number(n).toLocaleString('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 export const form = (f) => Object.fromEntries(new FormData(f));
 export function notify(id, text, ok = false) { $('#' + id).text(text).attr('class', 'alert' + (ok ? ' ok' : '')); }
 export function avatar(name) { return el('span', 'avatar', initials(name)).attr('title', name); }

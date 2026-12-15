@@ -16,12 +16,26 @@
         <section class="card hero-card">
             <p id="page-context" class="badge"></p>
             <h1 id="page-title" class="trip-title">Presupuesto del viaje</h1>
-            <p id="page-description" class="muted">Consulta el presupuesto y los gastos compartidos del viaje.</p>
-            <a id="section-link" class="btn" href="#">Abrir gastos en el resumen del viaje</a>
+            <p class="muted">Revisa cuánto se ha gastado y cuánto queda disponible.</p>
+            <div class="stats">
+                <div class="stat"><small>Presupuesto</small><strong id="budget-total">—</strong></div>
+                <div class="stat"><small>Gastado</small><strong id="budget-spent">—</strong></div>
+                <div class="stat"><small>Restante</small><strong id="budget-remaining">—</strong></div>
+            </div>
+            <p id="budget-alert" class="alert" role="alert" hidden></p>
+            <div class="progress" role="progressbar" aria-label="Presupuesto utilizado" aria-valuemin="0" aria-valuemax="100">
+                <i id="budget-progress"></i>
+            </div>
+            <p id="budget-percent" class="muted"></p>
+        </section>
+
+        <section class="card" aria-labelledby="budget-categories-heading">
+            <h2 id="budget-categories-heading">Gastos por categoría</h2>
+            <ul id="budget-categories" class="list" aria-live="polite"></ul>
         </section>
     </main>
     <footer class="footer">TripSplit · Finanzas compartidas en grupo</footer>
     <script src="node_modules/jquery/dist/jquery.min.js"></script>
-    <script type="module" src="js/trip-section-page.js"></script>
+    <script type="module" src="js/presupuesto-page.js"></script>
 </body>
 </html>

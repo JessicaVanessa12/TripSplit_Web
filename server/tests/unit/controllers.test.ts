@@ -68,7 +68,6 @@ const casos: [string, Manejador, unknown, number | null, unknown[], boolean][] =
   ['viajes.eliminar', viajesController.eliminar, viajeService.eliminar, 204, ['7'], false],
   ['viajes.retirarParticipante', viajesController.retirarParticipante, viajeService.retirarParticipante, 204, ['7', '9'], false],
   ['gastos.listar', gastosController.listar, gastoService.listar, null, ['7'], true],
-  ['gastos.crear', gastosController.crear, gastoService.crear, 201, ['7', { dato: 'validado' }], true],
   ['gastos.eliminar', gastosController.eliminar, gastoService.eliminar, 204, ['7', '5', { id: 2, rol: 'organizador' }], false],
   ['pagos.crear', pagosController.crear, pagoService.registrar, 201, ['7', 2, { dato: 'validado' }], true],
   ['saldos.obtener', saldosController.obtener, saldoService.obtenerSaldos, null, ['7'], true],
@@ -78,7 +77,9 @@ const casos: [string, Manejador, unknown, number | null, unknown[], boolean][] =
   ['actividades.editar', actividadesController.editar, actividadService.editar, null, ['7', '3', { dato: 'validado' }], true],
   ['actividades.eliminar', actividadesController.eliminar, actividadService.eliminar, 204, ['7', '3'], false],
   ['equipajes.listar', equipajesController.listar, equipajeService.listar, null, ['7'], true],
+  ['equipajes.resumen', equipajesController.resumen, equipajeService.obtenerResumen, null, ['7'], true],
   ['equipajes.crear', equipajesController.crear, equipajeService.crear, 201, ['7', { dato: 'validado' }, 2], true],
+  ['equipajes.actualizar', equipajesController.actualizar, equipajeService.actualizar, null, ['7', '4', { dato: 'validado' }], true],
   ['equipajes.eliminar', equipajesController.eliminar, equipajeService.eliminar, 204, ['7', '4'], false],
 ];
 
@@ -104,6 +105,36 @@ describe.each(casos)('%s', (_nombre, controlador, servicio, estado, argumentos, 
 });
 
 describe('controladores con datos especiales', () => {
+  it('gastos.crear incluye el resumen y la alerta de presupuesto', async () => {
+    const resultado = {
+      gasto: { id: 5, descripcion: 'Cena' },
+      presupuesto: { gastado: 50, restante: 150, excedido: false },
+      alerta_presupuesto: null,
+    };
+    m(gastoService.crearConResumenPresupuesto).mockResolvedValue(resultado);
+
+    const { res, next } = await ejecutar(gastosController.crear);
+
+    expect(gastoService.crearConResumenPresupuesto).toHaveBeenCalledWith('7', { dato: 'validado' });
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.json).toHaveBeenCalledWith({
+      ...resultado.gasto,
+      presupuesto: resultado.presupuesto,
+      alerta_presupuesto: resultado.alerta_presupuesto,
+    });
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('gastos.crear pasa los errores del servicio a next', async () => {
+    const error = new Error('falló el servicio');
+    m(gastoService.crearConResumenPresupuesto).mockRejectedValue(error);
+
+    const { res, next } = await ejecutar(gastosController.crear);
+
+    expect(next).toHaveBeenCalledWith(error);
+    expect(res.json).not.toHaveBeenCalled();
+  });
+
   it('viajes.agregarParticipante manda solo el correo ya validado', async () => {
     m(viajeService.agregarParticipante).mockResolvedValue({ id: 9 });
     const { res } = await ejecutar(viajesController.agregarParticipante, peticion({ datos: { correo: 'a@b.com' } }));

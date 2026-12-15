@@ -1,4 +1,4 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 import { el, form, notify, money, avatar } from './ui.js';
 import { cargarMarcoViaje } from './trip-shell.js';
 
@@ -256,6 +256,7 @@ async function load() {
   $('#t-budget').text(money(t.presupuesto_total));
   $('#t-role').text(org ? 'Organizador' : 'Participante');
   $('#t-code').text(t.codigo_invitacion);
+  $('#btn-rotate-code').prop('hidden', !org);
   $('#t-count').text(t.participantes.length + ' viajeros');
   $('#t-faces').empty().append(...t.participantes.map((p) => avatar(p.nombre)));
   $('#add-form').prop('hidden', !org);
@@ -293,6 +294,20 @@ async function load() {
     org ? loadJoinRequests() : Promise.resolve(),
   ]);
 }
+
+$('#btn-rotate-code').on('click', async () => {
+  if (!window.confirm('El código actual dejará de funcionar para nuevas solicitudes. ¿Quieres generar uno nuevo?')) return;
+  const button = $('#btn-rotate-code').prop('disabled', true);
+  try {
+    const resultado = await api(`/viajes/${id}/codigo-invitacion/rotar`, 'POST');
+    $('#t-code').text(resultado.codigo_invitacion);
+    notify('invite-code-msg', 'Código actualizado. Las solicitudes pendientes se conservan.', true);
+  } catch (err) {
+    notify('invite-code-msg', err.message);
+  } finally {
+    button.prop('disabled', false);
+  }
+});
 
 function renderJoinRequests(solicitudes) {
   const list = $('#join-requests').empty();
@@ -378,10 +393,10 @@ $('#expense-form').on('submit', async (e) => {
   };
 
   try {
-    await api(`/viajes/${id}/gastos`, 'POST', payload);
+    const resultado = await api(`/viajes/${id}/gastos`, 'POST', payload);
     e.target.reset();
     $('.exp-part-chk').prop('checked', true);
-    notify('expenses-msg', 'Gasto registrado.', true);
+    notify('expenses-msg', resultado.alerta_presupuesto || 'Gasto registrado.', !resultado.alerta_presupuesto);
     await Promise.all([loadExpenses(), loadBalances()]);
   } catch (err) {
     notify('expenses-msg', err.message);

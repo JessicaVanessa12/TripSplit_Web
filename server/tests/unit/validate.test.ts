@@ -76,6 +76,100 @@ describe('validate("viaje")', () => {
   });
 });
 
+describe('validate("actividad")', () => {
+  const actividad = { titulo: 'Paseo', fecha: '2026-10-14', hora: '09:00' };
+
+  test('conserva compatibilidad con los campos básicos y añade valores por defecto', () => {
+    const req: Record<string, any> = { body: actividad };
+    expect(run(validate('actividad'), req).next).toHaveBeenCalled();
+    expect(req.datos).toEqual({
+      titulo: 'Paseo',
+      descripcion: null,
+      lugar: null,
+      categoria: 'general',
+      fecha: '2026-10-14',
+      hora: '09:00',
+      hora_fin: null,
+      costo_estimado: null,
+      responsable_id: null,
+    });
+  });
+
+  test('normaliza los campos detallados', () => {
+    const req: Record<string, any> = {
+      body: {
+        ...actividad,
+        categoria: '  excursión ',
+        hora_fin: '11:30',
+        costo_estimado: '125.50',
+        responsable_id: '2',
+      },
+    };
+    expect(run(validate('actividad'), req).next).toHaveBeenCalled();
+    expect(req.datos).toMatchObject({
+      categoria: 'excursión',
+      hora_fin: '11:30',
+      costo_estimado: 125.5,
+      responsable_id: 2,
+    });
+  });
+
+  test.each([
+    ['fecha imposible', { fecha: '2026-02-30' }],
+    ['categoría vacía', { categoria: ' ' }],
+    ['categoría demasiado larga', { categoria: 'x'.repeat(41) }],
+    ['fin igual al inicio', { hora_fin: '09:00' }],
+    ['fin anterior al inicio', { hora_fin: '08:59' }],
+    ['hora de fin mal formada', { hora_fin: '25:00' }],
+    ['costo negativo', { costo_estimado: -1 }],
+    ['costo con más de dos decimales', { costo_estimado: '10.123' }],
+    ['costo no numérico', { costo_estimado: 'gratis' }],
+    ['responsable inválido', { responsable_id: true }],
+    ['responsable fuera del límite de id', { responsable_id: 2147483648 }],
+  ])('rechaza %s', (_nombre, cambio) => {
+    expect(run(validate('actividad'), { body: { ...actividad, ...cambio } }).res.statusCode).toBe(400);
+  });
+});
+
+describe('validate("equipajeCrear" y "equipajeActualizar")', () => {
+  test('aplica valores por defecto al crear o editar artículos antiguos', () => {
+    const req: Record<string, any> = { body: { nombre: 'Mochila' } };
+    expect(run(validate('equipajeCrear'), req).next).toHaveBeenCalled();
+    expect(req.datos).toEqual({
+      nombre: 'Mochila',
+      tipo: 'compartido',
+      categoria: 'general',
+      prioridad: 'media',
+      asignado_a: null,
+    });
+  });
+
+  test('valida los campos detallados y admite asignación numérica como texto', () => {
+    const req: Record<string, any> = {
+      body: { nombre: 'Pasaporte', tipo: 'personal', categoria: 'documentos', prioridad: 'alta', asignado_a: '2' },
+    };
+    expect(run(validate('equipajeActualizar'), req).next).toHaveBeenCalled();
+    expect(req.datos).toEqual({
+      nombre: 'Pasaporte',
+      tipo: 'personal',
+      categoria: 'documentos',
+      prioridad: 'alta',
+      asignado_a: 2,
+    });
+  });
+
+  test.each([
+    ['tipo inválido', { tipo: 'grupal' }],
+    ['categoría vacía', { categoria: ' ' }],
+    ['categoría demasiado larga', { categoria: 'x'.repeat(41) }],
+    ['prioridad inválida', { prioridad: 'urgente' }],
+    ['asignado booleano', { asignado_a: true }],
+    ['asignado fuera del límite de id', { asignado_a: 2147483648 }],
+  ])('rechaza %s', (_nombre, cambio) => {
+    expect(run(validate('equipajeCrear'), { body: { nombre: 'Mochila', ...cambio } }).res.statusCode).toBe(400);
+  });
+});
+
 describe('validateIds', () => {
   test.each(['1', '42', '2147483647'])('acepta %s', (id: string) => {
     expect(run(validateIds, { params: { id } }).next).toHaveBeenCalled();

@@ -9,7 +9,9 @@ const router = Router({ mergeParams: true });
 router.use(requireAuth, validateIds, requireTripMember);
 
 router.get('/', c.listar);
+router.get('/resumen', c.resumen);
 router.post('/', validate('equipajeCrear'), c.crear);
+router.put('/:itemId', validateIds, validate('equipajeActualizar'), c.actualizar);
 router.patch('/:itemId', validateIds, validate('equipajePatch'), c.actualizarListo);
 router.delete('/:itemId', validateIds, c.eliminar);
 
