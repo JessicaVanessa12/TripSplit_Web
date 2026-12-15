@@ -66,10 +66,15 @@ CREATE TABLE actividades (
     titulo VARCHAR(150) NOT NULL,
     descripcion VARCHAR(300),
     lugar VARCHAR(150),
+    categoria VARCHAR(40) NOT NULL DEFAULT 'general',
     fecha DATE NOT NULL,
     hora TIME NOT NULL,
+    hora_fin TIME NULL,
+    costo_estimado DECIMAL(10,2) NULL CHECK (costo_estimado IS NULL OR costo_estimado >= 0),
+    responsable_id INT NULL,
     creado_por INT NOT NULL,
     FOREIGN KEY (viaje_id) REFERENCES viajes (id) ON DELETE CASCADE,
+    FOREIGN KEY (responsable_id) REFERENCES usuarios (id) ON DELETE SET NULL,
     FOREIGN KEY (creado_por) REFERENCES usuarios (id)
 );
 
@@ -101,6 +106,9 @@ CREATE TABLE items_equipaje (
     viaje_id INT NOT NULL,
     nombre VARCHAR(120) NOT NULL,
     listo BOOLEAN NOT NULL DEFAULT FALSE,
+    tipo VARCHAR(40) NOT NULL DEFAULT 'general',
+    categoria VARCHAR(40) NOT NULL DEFAULT 'general',
+    prioridad ENUM('baja', 'media', 'alta') NOT NULL DEFAULT 'media',
     asignado_a INT NULL,
     creado_por INT NOT NULL,
     FOREIGN KEY (viaje_id) REFERENCES viajes (id) ON DELETE CASCADE,

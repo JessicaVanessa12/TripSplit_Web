@@ -1,16 +1,11 @@
-﻿// Representa un ítem de la lista de equipaje dentro de un viaje.
+﻿import { idValido, textoValido } from '../dataSources/guardas';
+
 export interface UsuarioAsignado {
   id: number;
   nombre: string;
 }
 
-export interface FilaItemEquipaje {
-  id: number;
-  nombre: string;
-  listo: boolean;
-  asignado_a: UsuarioAsignado | null;
-  creado_por: number;
-}
+export type FilaItemEquipaje = Record<string, unknown>;
 
 export default class ItemEquipaje {
   id: number;
@@ -19,11 +14,49 @@ export default class ItemEquipaje {
   asignado_a: UsuarioAsignado | null;
   creado_por: number;
 
-  constructor(fila: FilaItemEquipaje) {
+  private constructor(fila: {
+    id: number;
+    nombre: string;
+    listo: boolean;
+    asignado_a: UsuarioAsignado | null;
+    creado_por: number;
+  }) {
     this.id = fila.id;
     this.nombre = fila.nombre;
     this.listo = fila.listo;
     this.asignado_a = fila.asignado_a;
     this.creado_por = fila.creado_por;
+  }
+
+  static desdeFila(fila: FilaItemEquipaje): ItemEquipaje {
+    const listoValido = fila.listo === true || fila.listo === false
+      || fila.listo === 1 || fila.listo === 0
+      || fila.listo === '1' || fila.listo === '0';
+    const asignadoNulo = fila.asignado_id === null || fila.asignado_id === undefined;
+    let asignado: UsuarioAsignado | null = null;
+    if (!asignadoNulo) {
+      if (!idValido(fila.asignado_id) || !textoValido(fila.asignado_nombre, 100)) {
+        throw new Error('Fila de equipaje inválida.');
+      }
+      asignado = { id: Number(fila.asignado_id), nombre: fila.asignado_nombre.trim() };
+    }
+
+    if (
+      !idValido(fila.id)
+      || !idValido(fila.creado_por)
+      || !textoValido(fila.nombre, 120)
+      || !listoValido
+      || (asignadoNulo && fila.asignado_nombre !== null && fila.asignado_nombre !== undefined)
+    ) {
+      throw new Error('Fila de equipaje inválida.');
+    }
+
+    return new ItemEquipaje({
+      id: Number(fila.id),
+      nombre: fila.nombre.trim(),
+      listo: fila.listo === true || fila.listo === 1 || fila.listo === '1',
+      asignado_a: asignado,
+      creado_por: Number(fila.creado_por),
+    });
   }
 }

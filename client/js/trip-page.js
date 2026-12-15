@@ -1,7 +1,7 @@
 ﻿import { api } from './api.js';
-import { el, form, notify, money, avatar, requireSession } from './ui.js';
+import { el, form, notify, money, avatar } from './ui.js';
+import { cargarMarcoViaje } from './trip-shell.js';
 
-requireSession();
 const id = new URLSearchParams(location.search).get('id');
 if (!/^[1-9]\d*$/.test(id || '')) location.href = 'trips.html';
 
@@ -246,14 +246,8 @@ function populateLuggageAssigneeSelect(participantes) {
 }
 
 async function load() {
-  let t;
-  try {
-    t = await api('/viajes/' + id);
-  } catch (err) {
-    notify('trip-msg', err.message);
-    setTimeout(() => { location.href = 'trips.html'; }, 1500);
-    return;
-  }
+  const t = await cargarMarcoViaje(id, 'overview', 'trip-msg');
+  if (!t) return;
   const org = t.rol === 'organizador';
   document.title = t.nombre + ' · TripSplit';
   $('#t-name').text(t.nombre);

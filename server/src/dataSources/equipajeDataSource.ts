@@ -17,14 +17,7 @@ const CONSULTA_BASE = `
 `;
 
 function mapearFila(r: RowDataPacket): ItemEquipaje {
-  const asignadoId = r.asignado_id === null || r.asignado_id === undefined ? null : Number(r.asignado_id);
-  return new ItemEquipaje({
-    id: Number(r.id),
-    nombre: String(r.nombre),
-    listo: Boolean(r.listo),
-    asignado_a: asignadoId !== null && r.asignado_nombre ? { id: asignadoId, nombre: String(r.asignado_nombre) } : null,
-    creado_por: Number(r.creado_por),
-  });
+  return ItemEquipaje.desdeFila(r);
 }
 
 export async function usuarioParticipaEnViaje(viajeId: string, usuarioId: number): Promise<boolean> {
