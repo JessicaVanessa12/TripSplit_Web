@@ -71,7 +71,7 @@ La unión con código conserva la aprobación del organizador: `POST /api/viajes
 
 ### Campos añadidos al esquema (J0)
 
-La tabla `actividades` incorpora `categoria` (texto, por defecto `general`), `hora_fin` (hora opcional), `costo_estimado` (monto opcional no negativo) y `responsable_id` (id de usuario opcional; se pone en `NULL` si se elimina ese usuario). `items_equipaje` incorpora `tipo` y `categoria` (texto, ambos con valor por defecto `general`) y `prioridad` (`baja`, `media` o `alta`, por defecto `media`). Los valores por defecto mantienen compatibles las escrituras existentes.
+La tabla `actividades` incorpora `categoria` (texto, por defecto `general`), `hora_fin` (hora opcional), `costo_estimado` (monto opcional no negativo) y `responsable_id` (id de usuario opcional; se pone en `NULL` si se elimina ese usuario). `items_equipaje` incorpora `tipo` (por defecto `compartido`) y `categoria` (texto, por defecto `general`), además de `prioridad` (`baja`, `media` o `alta`, por defecto `media`). Los valores por defecto mantienen compatibles las escrituras existentes.
 
 Las rutas de actividades y equipaje exponen estos campos como se detalla a continuación.
 

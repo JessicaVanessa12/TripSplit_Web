@@ -106,7 +106,7 @@ CREATE TABLE items_equipaje (
     viaje_id INT NOT NULL,
     nombre VARCHAR(120) NOT NULL,
     listo BOOLEAN NOT NULL DEFAULT FALSE,
-    tipo VARCHAR(40) NOT NULL DEFAULT 'general',
+    tipo VARCHAR(40) NOT NULL DEFAULT 'compartido',
     categoria VARCHAR(40) NOT NULL DEFAULT 'general',
     prioridad ENUM('baja', 'media', 'alta') NOT NULL DEFAULT 'media',
     asignado_a INT NULL,
