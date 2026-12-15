@@ -1,4 +1,4 @@
-﻿import { idValido, textoValido } from '../dataSources/guardas';
+import { idValido, textoValido } from '../dataSources/guardas';
 
 export interface UsuarioAsignado {
   id: number;

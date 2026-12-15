@@ -1,4 +1,4 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 import { el, form, notify, money, avatar } from './ui.js';
 import { cargarMarcoViaje } from './trip-shell.js';
 

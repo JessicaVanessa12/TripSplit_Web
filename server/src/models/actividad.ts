@@ -1,4 +1,4 @@
-﻿import { fechaValida, idValido, textoValido } from '../dataSources/guardas';
+import { fechaValida, idValido, textoValido } from '../dataSources/guardas';
 
 export type FilaActividad = Record<string, unknown>;
 
