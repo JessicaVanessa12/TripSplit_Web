@@ -37,12 +37,15 @@ export async function crearConResumenPresupuesto(
 ): Promise<{ gasto: Gasto; presupuesto: Presupuesto; alerta_presupuesto: string | null }> {
   const gasto = await crear(viajeId, datos);
   const presupuesto = await presupuestoService.obtener(viajeId);
+  const alertaPresupuesto = presupuesto.estado === 'excedido'
+    ? 'El gasto registrado supera el presupuesto total del viaje.'
+    : presupuesto.estado === 'alerta'
+      ? 'El gasto registrado alcanzó el 80% del presupuesto total del viaje.'
+      : null;
   return {
     gasto,
     presupuesto,
-    alerta_presupuesto: presupuesto.excedido
-      ? 'El gasto registrado supera el presupuesto total del viaje.'
-      : null,
+    alerta_presupuesto: alertaPresupuesto,
   };
 }
 

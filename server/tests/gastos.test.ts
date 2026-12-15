@@ -41,7 +41,13 @@ describe('Registrar gasto (HU-10)', () => {
     expect(r.status).toBe(201);
     expect(r.body).toMatchObject({ descripcion: 'Cena en Pontocho', monto: 184, categoria: 'comida', fecha: '2026-10-13', pagado_por: { id: idA, nombre: 'Ana' } });
     expect(r.body).toMatchObject({
-      presupuesto: { excedido: false },
+      presupuesto: {
+        excedido: false,
+        estado: 'normal',
+        cantidad_participantes: 3,
+        cuota_por_persona: 1066.67,
+        gastado_por_persona: 61.33,
+      },
       alerta_presupuesto: null,
     });
     expect(r.body.partes).toEqual([
@@ -56,8 +62,17 @@ describe('Registrar gasto (HU-10)', () => {
     expect(r.status).toBe(201);
     expect(r.body).toMatchObject({
       descripcion: 'Cena en Pontocho',
-      presupuesto: { gastado: 3500, restante: -300, excedido: true },
+      presupuesto: { gastado: 3500, restante: -300, excedido: true, estado: 'excedido' },
       alerta_presupuesto: 'El gasto registrado supera el presupuesto total del viaje.',
+    });
+  });
+
+  test('al alcanzar el 80% devuelve alerta sin marcar el presupuesto como excedido', async () => {
+    const r = await request(app).post(url()).set(auth(tA)).send(gasto({ monto: 2560 }));
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({
+      presupuesto: { gastado: 2560, porcentaje: 80, excedido: false, estado: 'alerta' },
+      alerta_presupuesto: 'El gasto registrado alcanzó el 80% del presupuesto total del viaje.',
     });
   });
 

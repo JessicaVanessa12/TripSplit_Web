@@ -38,6 +38,7 @@ describe('Presupuesto del viaje (HU-14)', () => {
     expect(r.status).toBe(200);
     expect(r.body).toEqual({
       total: 3200, gastado: 0, restante: 3200, porcentaje: 0, excedido: false,
+      cantidad_participantes: 2, cuota_por_persona: 1600, gastado_por_persona: 0, estado: 'normal',
       por_categoria: [
         { categoria: 'hospedaje', total: 0 }, { categoria: 'transporte', total: 0 },
         { categoria: 'comida', total: 0 }, { categoria: 'otros', total: 0 },
@@ -53,10 +54,23 @@ describe('Presupuesto del viaje (HU-14)', () => {
     const r = await presupuesto(tB);
     expect(r).toEqual({
       total: 3200, gastado: 2410.5, restante: 789.5, porcentaje: 75.3, excedido: false,
+      cantidad_participantes: 2, cuota_por_persona: 1600, gastado_por_persona: 1205.25, estado: 'normal',
       por_categoria: [
         { categoria: 'hospedaje', total: 950 }, { categoria: 'transporte', total: 820 },
         { categoria: 'comida', total: 440.5 }, { categoria: 'otros', total: 200 },
       ],
+    });
+  });
+
+  test('calcula cuota y gasto promedio por participante y alerta desde 80%', async () => {
+    await gasto(2560, 'comida');
+    expect(await presupuesto()).toMatchObject({
+      cantidad_participantes: 2,
+      cuota_por_persona: 1600,
+      gastado_por_persona: 1280,
+      porcentaje: 80,
+      excedido: false,
+      estado: 'alerta',
     });
   });
 
@@ -69,7 +83,10 @@ describe('Presupuesto del viaje (HU-14)', () => {
   test('si se pasa del presupuesto sale excedido, con restante negativo', async () => {
     await gasto(3410.5, 'hospedaje');
     const r = await presupuesto();
-    expect(r).toMatchObject({ gastado: 3410.5, restante: -210.5, porcentaje: 106.6, excedido: true });
+    expect(r).toMatchObject({
+      gastado: 3410.5, restante: -210.5, porcentaje: 106.6, excedido: true,
+      cantidad_participantes: 2, cuota_por_persona: 1600, gastado_por_persona: 1705.25, estado: 'excedido',
+    });
   });
 
   test('al eliminar un gasto el presupuesto se recalcula', async () => {
@@ -86,11 +103,16 @@ describe('Presupuesto del viaje (HU-14)', () => {
 
   test('un viaje con presupuesto 0 no truena: 0% sin gastos y 100% con gastos', async () => {
     const cero = (await request(app).post('/api/viajes').set(auth(tA)).send({ ...viaje, presupuesto_total: '0' })).body.id;
-    expect((await request(app).get(url(cero)).set(auth(tA))).body).toMatchObject({ total: 0, porcentaje: 0, excedido: false });
+    expect((await request(app).get(url(cero)).set(auth(tA))).body).toMatchObject({
+      total: 0, porcentaje: 0, excedido: false, cantidad_participantes: 1,
+      cuota_por_persona: 0, gastado_por_persona: 0, estado: 'normal',
+    });
     await request(app).post(`/api/viajes/${cero}/gastos`).set(auth(tA)).send({
       descripcion: 'Café', monto: 5, categoria: 'comida', fecha: '2026-10-13', pagado_por: idA, participantes: [idA],
     });
-    expect((await request(app).get(url(cero)).set(auth(tA))).body).toMatchObject({ gastado: 5, porcentaje: 100, excedido: true });
+    expect((await request(app).get(url(cero)).set(auth(tA))).body).toMatchObject({
+      gastado: 5, porcentaje: 100, excedido: true, gastado_por_persona: 5, estado: 'excedido',
+    });
   });
 
   test('no se mezclan los gastos de distintos viajes', async () => {

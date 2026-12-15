@@ -1,6 +1,6 @@
 # Casos de uso de TripSplit
 
-Los casos describen el comportamiento que existe en el código actual y se relacionan con las HU de `../user-stories/user-stories.md`. Las mejoras finales que todavía no están implementadas se marcan como pendientes, no como comportamiento disponible.
+Los casos describen el comportamiento implementado en el código local revisado y se relacionan con las HU de `../user-stories/user-stories.md`. Los pendientes de cierre se separan del flujo disponible.
 
 ## CU-01. Crear cuenta e iniciar sesión
 
@@ -33,20 +33,19 @@ Los casos describen el comportamiento que existe en el código actual y se relac
 
 - **Actor:** usuario autenticado y organizador.
 - **Precondición:** la persona que solicita no pertenece al viaje y cuenta con un código válido.
-- **Flujo actual:** el usuario envía el código; se crea una solicitud pendiente; el organizador consulta las solicitudes y acepta o rechaza una.
+- **Flujo implementado:** el usuario envía el código; se crea una solicitud pendiente; el organizador consulta las solicitudes y acepta o rechaza una. El organizador también puede rotar el código de invitación.
 - **Alternativas:** código inválido o inexistente, solicitud duplicada, falta de sesión o usuario no organizador al revisar solicitudes.
 - **Resultado actual:** solo una solicitud aceptada convierte al solicitante en participante.
-- **Historias relacionadas:** ampliación de invitaciones del proyecto; pendiente de conciliar con la propuesta J4, que cambia `{ codigo_invitacion }` por `{ codigo }` y propone incorporación inmediata.
+- **Contrato:** `POST /api/viajes/unirse` recibe `{ codigo_invitacion }`; la persona no aparece en el viaje hasta que el organizador acepte la solicitud. Agregar por correo desde la administración del viaje es un flujo separado e inmediato.
 
 ## CU-05. Administrar actividades del itinerario
 
 - **Actor:** participante.
 - **Precondición:** inició sesión y pertenece al viaje.
-- **Flujo principal:** crea y consulta actividades; el servidor las ordena por fecha y hora; puede editar o eliminar una actividad del mismo viaje.
+- **Flujo principal:** crea y consulta actividades con categoría, horario de inicio/fin, costo estimado y responsable opcionales; el servidor las ordena por fecha y hora; puede editar o eliminar una actividad del mismo viaje.
 - **Alternativas:** título, fecha u hora inválidos se rechazan; una fecha fuera del viaje no se acepta; un elemento de otro viaje no se expone.
-- **Resultado actual:** las actividades básicas quedan guardadas y visibles al volver a consultar el viaje.
+- **Resultado:** las actividades quedan guardadas y visibles en la página independiente, agrupadas por día; la respuesta incluye los campos detallados y el responsable.
 - **Historias:** HU-07, HU-08, HU-09.
-- **Pendiente final:** categorías, hora de fin, costo estimado y responsable; vista separada por días.
 
 ## CU-06. Registrar un gasto compartido y consultar saldos
 
@@ -55,6 +54,8 @@ Los casos describen el comportamiento que existe en el código actual y se relac
 - **Flujo principal:** registra descripción, monto, categoría, fecha, quién pagó y quiénes comparten el gasto; después consulta saldos y transferencias sugeridas.
 - **Alternativas:** el servidor rechaza importes o categorías inválidos y personas ajenas al viaje; solo quien pagó o el organizador puede eliminar el gasto.
 - **Resultado:** el gasto se reparte en centavos y los saldos reflejan la deuda del grupo.
+- **Presupuesto:** al registrar el gasto, la respuesta incluye el resumen actualizado y un aviso desde el 80% de uso o si se excede el presupuesto. El flujo E2E comprueba el registro y el aviso.
+- **Cuotas:** el resumen incluye presupuesto y gasto promedio por participante; si el viaje no tiene participantes, estos importes son `null`.
 - **Historias:** HU-10, HU-11.
 
 ## CU-07. Registrar un pago de liquidación
@@ -64,6 +65,7 @@ Los casos describen el comportamiento que existe en el código actual y se relac
 - **Flujo principal:** registra un pago a la persona acreedora por un monto válido.
 - **Alternativas:** se rechaza pagar a sí mismo, superar la deuda o pagar a una persona que no participa.
 - **Resultado:** el pago queda registrado y los saldos se recalculan.
+- **Interfaz:** el registro de pago está disponible en la página independiente de balances; falta cubrirlo en E2E.
 - **Historia:** HU-12.
 
 ## CU-08. Administrar la lista de equipaje
@@ -72,18 +74,16 @@ Los casos describen el comportamiento que existe en el código actual y se relac
 - **Precondición:** inició sesión y pertenece al viaje.
 - **Flujo principal:** crea un artículo, opcionalmente lo asigna a un participante, cambia su estado entre listo y pendiente, consulta la lista y puede eliminarlo.
 - **Alternativas:** un nombre vacío o una asignación a una persona ajena al viaje se rechaza.
-- **Resultado actual:** los artículos y su estado se conservan al consultar de nuevo.
+- **Resultado:** la página independiente separa artículos compartidos y personales, muestra progreso, permite filtrar y editar, y conserva los cambios al volver a consultar.
 - **Historia:** HU-13.
-- **Pendiente final:** artículos personales y compartidos, categorías, prioridad, edición, resumen de progreso y filtros.
 
 ## CU-09. Consultar el presupuesto
 
 - **Actor:** participante.
 - **Precondición:** inició sesión y pertenece al viaje.
 - **Flujo principal:** consulta el presupuesto total, gasto acumulado, restante, porcentaje y distribución por categoría.
-- **Resultado actual:** la API entrega el resumen del presupuesto.
+- **Resultado:** la página independiente muestra total, gastado, restante, porcentaje, categorías, cuota y gasto promedio por participante. Presenta aviso desde el 80% de uso y un estado excedido cuando el gasto supera el presupuesto.
 - **Historia:** HU-14.
-- **Pendiente final:** integrar avisos de presupuesto con el registro de gastos y completar la pantalla separada según el reparto final.
 
 ## Controles comunes
 

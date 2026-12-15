@@ -65,7 +65,7 @@ La confirmación antes de eliminar se pide en la pantalla (cliente), no en el se
 
 `rol` es `organizador` o `participante`.
 El código de invitación contiene 8 caracteres hexadecimales; al enviarlo se aceptan minúsculas o mayúsculas. Al rechazar una solicitud se elimina y la persona puede volver a solicitar acceso más tarde. Agregar por correo sigue siendo inmediato y elimina cualquier solicitud pendiente de esa persona.
-La unión con código conserva la aprobación del organizador: `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente. Al rotar el código, el anterior deja de aceptar nuevas solicitudes; las solicitudes ya creadas se conservan.
+La unión con código conserva la aprobación del organizador: `POST /api/viajes/unirse` recibe `{ codigo_invitacion }` y crea una solicitud pendiente; no agrega inmediatamente a la persona al viaje. El campo `{ codigo }` no es un alias válido. Al rotar el código, el anterior deja de aceptar nuevas solicitudes; las solicitudes ya creadas se conservan. Agregar por correo desde la administración del viaje es un flujo distinto e inmediato.
 
 ## Actividades, gastos, saldos, pagos, equipaje y presupuesto
 
@@ -180,6 +180,10 @@ El resumen cuenta los artículos listos y pendientes. `porcentaje` es el porcent
   "restante": 789.50,
   "porcentaje": 75.3,
   "excedido": false,
+  "cantidad_participantes": 2,
+  "cuota_por_persona": 1600.00,
+  "gastado_por_persona": 1205.25,
+  "estado": "normal",
   "por_categoria": [
     { "categoria": "hospedaje", "total": 950.00 },
     { "categoria": "transporte", "total": 820.00 },
@@ -189,5 +193,6 @@ El resumen cuenta los artículos listos y pendientes. `porcentaje` es el porcent
 }
 ```
 
-`excedido` es verdadero cuando `gastado` supera a `total`. En ese caso `restante` es negativo y la pantalla muestra una alerta visual. `porcentaje` va redondeado a un decimal.
-Al registrar un gasto, la respuesta incluye ese mismo resumen actualizado. Si queda excedido, `alerta_presupuesto` contiene un aviso; el gasto no se rechaza por exceder el presupuesto.
+`porcentaje` va redondeado a un decimal. `cuota_por_persona` es el presupuesto total dividido entre participantes y `gastado_por_persona` es el gasto promedio por participante, ambos redondeados a centavos. Si no hay participantes, ambos valores son `null`; con una persona, los valores corresponden al total. `estado` es `normal` por debajo del 80%, `alerta` desde el 80% y `excedido` cuando `gastado` supera a `total`. Si el presupuesto total es cero, no hay gastos equivale a `normal` y cualquier gasto equivale a `excedido`.
+
+Al registrar un gasto, la respuesta incluye ese mismo resumen actualizado. `alerta_presupuesto` contiene un aviso a partir del 80% o si se excede el presupuesto; el gasto no se rechaza por excederlo.

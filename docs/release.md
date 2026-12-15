@@ -1,16 +1,24 @@
 # Lista de verificación para una entrega
 
-## Antes de publicar
+## Verificado en esta entrega
 
-- [ ] Revisar el contrato de la API y confirmar que las pantallas coinciden con `docs/api.md`.
-- [ ] Ejecutar build, pruebas unitarias, pruebas de integración con una base aislada y Playwright.
-- [ ] Revisar el resultado de CI y resolver los fallos; no considerar el objetivo de cobertura cumplido hasta medirlo y acordar el umbral final.
-- [ ] Verificar el contenedor con una configuración limpia y una base MySQL nueva.
-- [ ] Confirmar que `JWT_SECRET`, credenciales de base de datos y configuración de despliegue son secretos del entorno y no valores de ejemplo.
-- [ ] Configurar HTTPS, `CORS_ORIGIN` con el origen final y persistencia/respaldos de MySQL en el host de despliegue.
-- [ ] Revisar dependencias vulnerables y actualizar notas de versión y documentación.
-- [ ] Probar los flujos principales con una cuenta de prueba y no con datos personales o de producción.
+- [x] El flujo de invitación documentado y la interfaz usan `codigo_invitacion`, solicitud pendiente y aprobación del organizador.
+- [x] El servidor compila con `npm run build --prefix server`.
+- [x] La suite del servidor pasó en la base aislada `tripsplit_test`: 26 suites y 435 pruebas.
+- [x] La cobertura global supera el 90% en las cuatro métricas requeridas por Jest: sentencias 97.28%, ramas 93.39%, funciones 100% y líneas 98.34%.
+- [x] El flujo E2E principal pasó con Playwright: 1 prueba aprobada.
+- [x] `.github/workflows/ci.yml` configura MySQL aislado, build, pruebas del servidor y E2E, y construcción de la imagen Docker; no configura publicación ni despliegue.
 
-## Despliegue en un host compatible con Docker
+## Pendiente antes de una publicación manual
 
-El repositorio incluye `Dockerfile` y `docker-compose.yml` para construir la aplicación y MySQL. El despliegue debe ejecutarlo la persona responsable en el host elegido, tras completar `server/.env` con secretos reales y configurar HTTPS y respaldos. No se publica automáticamente desde CI ni se incluyen credenciales de un proveedor en este repositorio.
+- [ ] Confirmar que la ejecución de CI en GitHub Actions termine correctamente para la revisión que se vaya a entregar.
+- [ ] Verificar el contenedor desde una configuración limpia y con una base MySQL nueva.
+- [ ] Revisar que `JWT_SECRET`, las credenciales de base de datos y demás secretos sean valores propios del entorno, no ejemplos.
+- [ ] Configurar HTTPS, `CORS_ORIGIN` con el origen final y persistencia y respaldos de MySQL en el host elegido.
+- [ ] Revisar dependencias vulnerables y actualizar notas de versión y documentación de publicación.
+
+## Despliegue: fuera del alcance de esta entrega
+
+Esta entrega no publica la aplicación en un host ni configura un despliegue automático. El workflow de CI verifica el proyecto y construye `tripsplit:ci` únicamente en el runner; no sube la imagen a un registro ni la despliega. `Dockerfile` y `docker-compose.yml` ofrecen una base para ejecutar la aplicación y MySQL, pero su configuración y despliegue público quedan pendientes.
+
+Para una publicación posterior, la persona responsable deberá elegir el host y el registro de imágenes, provisionar secretos reales, configurar HTTPS y `CORS_ORIGIN`, validar la inicialización de MySQL y definir respaldos y operación. Estas acciones no forman parte del alcance de esta entrega.

@@ -52,5 +52,6 @@ jobs:
       - run: npm test --prefix server
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # Esta entrega no despliega: solo construye la imagen dentro del runner.
       - name: Build Docker image
         run: docker build --tag tripsplit:ci .
