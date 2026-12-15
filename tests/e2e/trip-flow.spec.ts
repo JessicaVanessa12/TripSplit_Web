@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('una persona registra una cuenta, crea un viaje y abre su resumen', async ({ page }) => {
+test('una persona crea un viaje y usa las pantallas independientes de actividades y equipaje', async ({ page }) => {
   const correo = `e2e-${Date.now()}@example.com`;
 
   await page.goto('/index.html');
@@ -23,4 +23,71 @@ test('una persona registra una cuenta, crea un viaje y abre su resumen', async (
   await expect(viaje).toBeVisible();
   await viaje.click();
   await expect(page.locator('#t-name')).toHaveText('Viaje de Playwright');
+  await expect(page.locator('#activity-form')).toHaveCount(0);
+  await expect(page.locator('#luggage-form')).toHaveCount(0);
+  const tripId = new URL(page.url()).searchParams.get('id');
+  expect(tripId).toMatch(/^\d+$/);
+  await expect(page.getByRole('link', { name: 'Actividades', exact: true }))
+    .toHaveAttribute('href', `actividades.html?id=${tripId}`);
+  await expect(page.getByRole('link', { name: 'Equipaje', exact: true }))
+    .toHaveAttribute('href', `equipaje.html?id=${tripId}`);
+
+  await page.getByRole('link', { name: 'Actividades', exact: true }).click();
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/actividades.html?id=${tripId}`);
+  await page.getByRole('link', { name: 'Ver resumen del viaje' }).click();
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/trip.html?id=${tripId}`);
+  await expect(page.locator('#t-name')).toHaveText('Viaje de Playwright');
+  await page.getByRole('link', { name: 'Actividades', exact: true }).click();
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/actividades.html?id=${tripId}`);
+  await page.locator('#btn-new-activity').click();
+  await page.locator('#act-titulo').fill('Paseo por el centro');
+  await page.locator('#act-categoria').selectOption('turismo');
+  await page.locator('#act-fecha').fill('2027-01-06');
+  await page.locator('#act-hora').fill('09:00');
+  await page.locator('#act-hora-fin').fill('10:30');
+  await page.locator('#act-costo').fill('30.50');
+  await page.locator('#act-responsable').selectOption({ label: 'Usuario de prueba' });
+  await page.locator('#btn-save-activity').click();
+  const activity = page.locator('.activity-item').filter({ hasText: 'Paseo por el centro' });
+  await expect(activity).toContainText('09:00 – 10:30');
+  await expect(activity).toContainText('turismo');
+  await expect(activity).toContainText('Usuario de prueba');
+  await activity.getByRole('button', { name: 'Editar' }).click();
+  await page.locator('#act-titulo').fill('Paseo editado');
+  await page.locator('#btn-save-activity').click();
+  await expect(page.locator('.activity-item')).toContainText('Paseo editado');
+
+  await page.getByRole('link', { name: 'Equipaje', exact: true }).click();
+  await expect(page).toHaveURL(`http://127.0.0.1:3000/equipaje.html?id=${tripId}`);
+  await page.locator('#btn-new-luggage').click();
+  await page.locator('#luggage-name').fill('Pasaporte');
+  await page.locator('#luggage-type').selectOption('personal');
+  await page.locator('#luggage-category').fill('documentos');
+  await page.locator('#luggage-priority').selectOption('alta');
+  await page.locator('#btn-save-luggage').click();
+  const personalList = page.locator('#personal-luggage-list');
+  await expect(personalList).toContainText('Pasaporte');
+  await expect(personalList).toContainText('Usuario de prueba');
+  await personalList.locator('input[type="checkbox"]').check();
+  await expect(page.locator('#luggage-progress-label')).toContainText('100%');
+
+  await page.locator('#btn-new-luggage').click();
+  await page.locator('#luggage-name').fill('Botiquín del grupo');
+  await page.locator('#luggage-type').selectOption('compartido');
+  await page.locator('#luggage-category').fill('salud');
+  await page.locator('#luggage-priority').selectOption('media');
+  await page.locator('#btn-save-luggage').click();
+  const sharedList = page.locator('#shared-luggage-list');
+  await expect(sharedList).toContainText('Botiquín del grupo');
+  await page.locator('#luggage-status-filter').selectOption('listos');
+  await expect(sharedList).not.toContainText('Botiquín del grupo');
+  await expect(personalList).toContainText('Pasaporte');
+
+  await page.locator('#luggage-status-filter').selectOption('todos');
+  await sharedList.getByRole('button', { name: 'Editar' }).click();
+  await page.locator('#luggage-name').fill('Botiquín compartido');
+  await page.locator('#luggage-priority').selectOption('alta');
+  await page.locator('#btn-save-luggage').click();
+  await expect(sharedList).toContainText('Botiquín compartido');
+  await expect(sharedList).toContainText('Prioridad alta');
 });

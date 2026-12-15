@@ -5,73 +5,6 @@ import { cargarMarcoViaje } from './trip-shell.js';
 const id = new URLSearchParams(location.search).get('id');
 if (!/^[1-9]\d*$/.test(id || '')) location.href = 'trips.html';
 
-let editingActivityId = null;
-
-function resetActivityForm() {
-  editingActivityId = null;
-  $('#activity-form')[0].reset();
-  $('#btn-save-activity').text('Agregar actividad');
-  $('#btn-cancel-activity').prop('hidden', true);
-}
-
-function startEditActivity(act) {
-  editingActivityId = act.id;
-  $('#act-titulo').val(act.titulo);
-  $('#act-fecha').val(act.fecha);
-  $('#act-hora').val(act.hora);
-  $('#act-lugar').val(act.lugar || '');
-  $('#act-descripcion').val(act.descripcion || '');
-  $('#btn-save-activity').text('Guardar cambios');
-  $('#btn-cancel-activity').prop('hidden', false);
-  notify('activities-msg', '');
-}
-
-function renderActivities(items) {
-  const list = $('#activities-list').empty();
-  $('#activities-empty').prop('hidden', items.length > 0);
-  items.forEach((act) => {
-    const metaParts = [`${act.fecha} · ${act.hora}`];
-    if (act.lugar) metaParts.push(act.lugar);
-
-    const info = el('div').append(
-      el('strong', '', act.titulo),
-      el('div', 'muted', metaParts.join(' · '))
-    );
-    if (act.descripcion) {
-      info.append(el('div', 'muted', act.descripcion));
-    }
-
-    const btnEdit = el('button', 'btn-ghost', 'Editar')
-      .attr('type', 'button')
-      .on('click', () => startEditActivity(act));
-
-    const btnDelete = el('button', 'btn-ghost', 'Eliminar')
-      .attr('type', 'button')
-      .on('click', async () => {
-        try {
-          await api(`/viajes/${id}/actividades/${act.id}`, 'DELETE');
-          if (editingActivityId === act.id) resetActivityForm();
-          notify('activities-msg', 'Actividad eliminada.', true);
-          await loadActivities();
-        } catch (err) {
-          notify('activities-msg', err.message);
-        }
-      });
-
-    const actions = el('div', 'person').append(btnEdit, btnDelete);
-    list.append(el('li').append(info, actions));
-  });
-}
-
-async function loadActivities() {
-  try {
-    const items = await api(`/viajes/${id}/actividades`);
-    renderActivities(items);
-  } catch (err) {
-    notify('activities-msg', err.message);
-  }
-}
-
 function populateExpenseParticipants(participantes) {
   const payerSelect = $('#exp-pagador').empty();
   const box = $('#exp-participantes').empty();
@@ -170,81 +103,6 @@ async function loadBalances() {
   }
 }
 
-function renderLuggage(items) {
-  const list = $('#luggage-list').empty();
-  $('#luggage-empty').prop('hidden', items.length > 0);
-  items.forEach((item) => {
-    const checkbox = $('<input type="checkbox">')
-      .prop('checked', Boolean(item.listo))
-      .attr('aria-label', `Marcar ${item.nombre} como listo`)
-      .on('change', async (e) => {
-        const nuevoEstado = Boolean(e.target.checked);
-        try {
-          await api(`/viajes/${id}/equipaje/${item.id}`, 'PATCH', { listo: nuevoEstado });
-          notify('luggage-msg', nuevoEstado ? 'Artículo marcado como listo.' : 'Artículo marcado como pendiente.', true);
-          await loadLuggage();
-        } catch (err) {
-          notify('luggage-msg', err.message);
-          await loadLuggage();
-        }
-      });
-
-    const titulo = el('strong', '', item.nombre);
-    if (item.listo) {
-      titulo.css('text-decoration', 'line-through');
-    }
-
-    const detalleTexto = item.asignado_a
-      ? `Asignado a: ${item.asignado_a.nombre}`
-      : 'Sin asignar';
-
-    const info = el('div').append(
-      titulo,
-      el('div', 'muted', detalleTexto)
-    );
-
-    const left = el('div', 'person').append(checkbox, info);
-
-    const badgeEstado = el(
-      'span',
-      'badge ' + (item.listo ? 'badge-org' : ''),
-      item.listo ? 'Listo' : 'Pendiente'
-    );
-
-    const btnDelete = el('button', 'btn-ghost', 'Eliminar')
-      .attr('type', 'button')
-      .on('click', async () => {
-        try {
-          await api(`/viajes/${id}/equipaje/${item.id}`, 'DELETE');
-          notify('luggage-msg', 'Artículo eliminado del equipaje.', true);
-          await loadLuggage();
-        } catch (err) {
-          notify('luggage-msg', err.message);
-        }
-      });
-
-    const actions = el('div', 'person').append(badgeEstado, btnDelete);
-    list.append(el('li').append(left, actions));
-  });
-}
-
-async function loadLuggage() {
-  try {
-    const items = await api(`/viajes/${id}/equipaje`);
-    renderLuggage(items);
-  } catch (err) {
-    notify('luggage-msg', err.message);
-  }
-}
-
-function populateLuggageAssigneeSelect(participantes) {
-  const select = $('#luggage-asignado').empty();
-  select.append(el('option', '', 'Sin asignar').attr('value', ''));
-  participantes.forEach((p) => {
-    select.append(el('option', '', p.nombre).attr('value', String(p.id)));
-  });
-}
-
 async function load() {
   const t = await cargarMarcoViaje(id, 'overview', 'trip-msg');
   if (!t) return;
@@ -261,7 +119,6 @@ async function load() {
   $('#t-faces').empty().append(...t.participantes.map((p) => avatar(p.nombre)));
   $('#add-form').prop('hidden', !org);
   $('#join-requests-section').prop('hidden', !org);
-  populateLuggageAssigneeSelect(t.participantes);
   populateExpenseParticipants(t.participantes);
 
   const ul = $('#people').empty();
@@ -287,10 +144,8 @@ async function load() {
   });
 
   await Promise.all([
-    loadActivities(),
     loadExpenses(),
     loadBalances(),
-    loadLuggage(),
     org ? loadJoinRequests() : Promise.resolve(),
   ]);
 }
@@ -348,29 +203,6 @@ async function loadJoinRequests() {
   }
 }
 
-$('#btn-cancel-activity').on('click', () => {
-  resetActivityForm();
-  notify('activities-msg', '');
-});
-
-$('#activity-form').on('submit', async (e) => {
-  e.preventDefault();
-  const payload = form(e.target);
-  try {
-    if (editingActivityId) {
-      await api(`/viajes/${id}/actividades/${editingActivityId}`, 'PUT', payload);
-      notify('activities-msg', 'Actividad actualizada.', true);
-    } else {
-      await api(`/viajes/${id}/actividades`, 'POST', payload);
-      notify('activities-msg', 'Actividad agregada.', true);
-    }
-    resetActivityForm();
-    await loadActivities();
-  } catch (err) {
-    notify('activities-msg', err.message);
-  }
-});
-
 $('#btn-select-all-exp').on('click', () => {
   $('.exp-part-chk').prop('checked', true);
 });
@@ -406,23 +238,6 @@ $('#expense-form').on('submit', async (e) => {
 $('#btn-refresh-balances').on('click', async () => {
   notify('balances-msg', '');
   await loadBalances();
-});
-
-$('#luggage-form').on('submit', async (e) => {
-  e.preventDefault();
-  const raw = form(e.target);
-  const payload = {
-    nombre: raw.nombre,
-    asignado_a: raw.asignado_a ? Number(raw.asignado_a) : null,
-  };
-  try {
-    await api(`/viajes/${id}/equipaje`, 'POST', payload);
-    e.target.reset();
-    notify('luggage-msg', 'Artículo agregado al equipaje.', true);
-    await loadLuggage();
-  } catch (err) {
-    notify('luggage-msg', err.message);
-  }
 });
 
 $('#add-form').on('submit', async (e) => {
