@@ -10,6 +10,9 @@ test('el viaje conecta actividades, equipaje, gastos, balances y presupuesto', a
   await page.locator('input[name="contrasena"]').fill('Prueba1234');
   await page.locator('#btn-submit').click();
   await expect(page).toHaveURL(/trips\.html$/);
+  const principal = page.getByRole('navigation', { name: 'Principal' });
+  await expect(principal.getByRole('link')).toHaveCount(1);
+  await expect(principal.getByRole('link', { name: 'Viajes' })).toHaveAttribute('href', 'trips.html');
 
   await page.locator('#btn-new').click();
   await page.locator('#trip-form [name="nombre"]').fill('Viaje de Playwright');
@@ -21,6 +24,7 @@ test('el viaje conecta actividades, equipaje, gastos, balances y presupuesto', a
 
   const viaje = page.locator('.trip-card').filter({ hasText: 'Viaje de Playwright' });
   await expect(viaje).toBeVisible();
+  await expect(viaje.locator('.progress')).toHaveCount(0);
   await viaje.click();
   await expect(page.locator('#t-name')).toHaveText('Viaje de Playwright');
   await expect(page.locator('#activity-form')).toHaveCount(0);

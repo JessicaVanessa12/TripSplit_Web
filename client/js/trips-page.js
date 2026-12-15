@@ -19,14 +19,11 @@ function card(t, i) {
       el('span', 'badge', statusLabel[estado] || estado),
       el('span', 'badge ' + (rol ? 'badge-org' : ''), rol ? 'Organizador' : 'Participante')
     );
-  // La barra de avance de gastos se completa cuando se cargan los gastos del viaje.
-  const bar = el('div', 'progress').append(el('i'));
   const body = el('div', 'trip-body')
     .append(
       el('h3', '', t.nombre),
       el('p', 'muted', `${t.destino} · ${t.fecha_inicio} al ${t.fecha_fin}`),
       el('p', '', 'Presupuesto: ' + money(t.presupuesto_total)),
-      bar,
       el('span', 'muted', 'Ver detalles del viaje →')
     );
   return el('button', 'card trip-card').attr('type', 'button').append(cover, body)
